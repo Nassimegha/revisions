@@ -486,6 +486,26 @@ html.js-rv .sec-h.rv{transform:translateX(-60px)}html.js-rv .sec-h.rv.in{transfo
 
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
 #creneaux .scroll{background:#fff;border-radius:18px;padding:6px 14px;box-shadow:0 10px 30px rgba(0,0,0,.08)}#creneaux .sub,#creneaux footer{background:rgba(244,242,238,.92);border-radius:10px;display:inline-block;padding:4px 8px}
+#dots{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+#orb{position:fixed;left:0;top:0;z-index:4;pointer-events:none;will-change:transform}
+.orb-tag{position:fixed;z-index:4;pointer-events:none;font:600 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;border-radius:99px;background:#111;color:#ffd23f;opacity:0;transition:opacity .4s;white-space:nowrap}
+.orb-tag.on{opacity:1}
+.mq{position:relative;z-index:3;background:#ffd23f;color:#111;overflow:hidden;transform:rotate(-2deg) scale(1.04);margin:-18px 0;border-block:3px solid #111;box-shadow:0 18px 40px -20px rgba(0,0,0,.5)}
+.mq-t{display:flex;width:max-content;will-change:transform}
+.mq-t span{font:900 clamp(30px,4.6vw,64px)/1.15 Archivo,sans-serif;text-transform:uppercase;padding:10px 0;white-space:nowrap}
+.mq-t span i{font-style:normal;color:#e8291c;margin:0 .45em}
+.mq-t span em{font-style:normal;-webkit-text-stroke:2px #111;color:transparent}
+@media (pointer:fine){
+ #cur,#ring{position:fixed;left:0;top:0;z-index:60;pointer-events:none;border-radius:50%;mix-blend-mode:difference}
+ #cur{width:8px;height:8px;margin:-4px 0 0 -4px;background:#fff}
+ #ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:2px solid #fff;transition:width .25s,height .25s,margin .25s,background .25s}
+ #ring.big{width:70px;height:70px;margin:-35px 0 0 -35px;background:#fff}
+ #ring.down{width:26px;height:26px;margin:-13px 0 0 -13px}
+}
+@media (pointer:coarse){#cur,#ring{display:none}}
+.mag{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.scrm{font-variant-ligatures:none}
+
 </style>
 </head>
 <body>
@@ -1294,6 +1314,154 @@ render();if(dagRO)dagRO.observe($("dag"));renderBoard();fsInit();ghLoad();setInt
 setInterval(()=>{if(document.hidden)return;renderKpis()},60000);
 setTimeout(()=>$("cal").classList.remove("intro"),1600);
 }
+</script>
+<script>
+/* ===== FX : champ de points, objet 3D en points, curseur, bandeau, effets ===== */
+(function(){
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FINE=window.matchMedia&&matchMedia("(pointer:fine)").matches;
+const flow=document.getElementById("flow");if(!flow)return;
+const DPR=Math.min(window.devicePixelRatio||1,1.5);
+const secs=()=>[...flow.querySelectorAll(":scope>section")];
+const COL={"s-red":{d:"0,0,0",a:.22,h:"255,210,63",o:["17,17,17","255,255,255"]},"s-white":{d:"20,20,20",a:.17,h:"232,41,28",o:["232,41,28","17,17,17"]},"s-black":{d:"255,255,255",a:.2,h:"255,210,63",o:["255,210,63","255,255,255"]}};
+const kindOf=el=>el.classList.contains("s-red")?"s-red":el.classList.contains("s-black")?"s-black":"s-white";
+let W=innerWidth,H=innerHeight,mx=-999,my=-999,sx=-999,sy=-999,ripples=[],dirty=true,lastY=-1;
+addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;dirty=true},{passive:true});
+addEventListener("touchmove",e=>{const t=e.touches[0];if(t){mx=t.clientX;my=t.clientY;dirty=true}},{passive:true});
+addEventListener("touchend",()=>{mx=my=-999},{passive:true});
+addEventListener("mouseout",e=>{if(!e.relatedTarget){mx=my=-999}});
+addEventListener("pointerdown",e=>{ripples.push({x:e.clientX,y:e.clientY,t:performance.now()});dirty=true;orbKick(e.clientX,e.clientY)},{passive:true});
+
+/* --- 1. champ de points (pixels) --- */
+const cv=document.createElement("canvas");cv.id="dots";cv.setAttribute("aria-hidden","true");flow.insertBefore(cv,flow.firstChild);
+const cx=cv.getContext("2d");
+function size(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);dirty=true;orbSize()}
+const GAP=()=>W<700?26:32,RAD=()=>W<700?90:150;
+function drawDots(now){
+  const g=GAP(),R=RAD(),R2=R*R,oy=-(scrollY%g);
+  cx.clearRect(0,0,W,H);
+  const rs=secs().map(s=>{const r=s.getBoundingClientRect();return[r.top,r.bottom,COL[kindOf(s)]]}).filter(r=>r[1]>0&&r[0]<H);
+  ripples=ripples.filter(r=>now-r.t<1400);
+  let active=ripples.length>0;
+  for(const [top,bot,c] of rs){
+    const y0=Math.max(top,0),y1=Math.min(bot,H);
+    cx.fillStyle=`rgba(${c.d},${c.a})`;
+    const hot=[];
+    for(let y=oy+Math.ceil((y0-oy)/g)*g;y<y1;y+=g){
+      for(let x=g/2;x<W;x+=g){
+        let dx=x-sx,dy=y-sy,d2=dx*dx+dy*dy,px=x,py=y,s=2,k=0;
+        if(d2<R2){const d=Math.sqrt(d2)||1,f=1-d/R;k=f;px+=dx/d*f*f*26;py+=dy/d*f*f*26;s+=f*3.4}
+        for(const r of ripples){const age=(now-r.t)/1400,rr=age*Math.max(W,H)*.6,ex=x-r.x,ey=y-r.y,d=Math.sqrt(ex*ex+ey*ey),w=Math.abs(d-rr);if(w<40){const f=(1-w/40)*(1-age);px+=ex/(d||1)*f*10;py+=ey/(d||1)*f*10;s+=f*2.6;k=Math.max(k,f)}}
+        if(k>.08)hot.push(px,py,s,k);else cx.fillRect(px-s/2,py-s/2,s,s);
+      }
+    }
+    for(let i=0;i<hot.length;i+=4){cx.fillStyle=`rgba(${c.h},${Math.min(1,.25+hot[i+3])})`;const s=hot[i+2];cx.fillRect(hot[i]-s/2,hot[i+1]-s/2,s,s)}
+  }
+  return active;
+}
+
+/* --- 2. objet 3D en points qui change de forme selon la section --- */
+const N=W<700?420:720;
+const orb=document.createElement("canvas");orb.id="orb";orb.setAttribute("aria-hidden","true");document.body.appendChild(orb);
+const ox=orb.getContext("2d");
+const tag=document.createElement("div");tag.className="orb-tag";document.body.appendChild(tag);
+let OS=520;
+function orbSize(){OS=W<700?300:560;orb.width=OS*DPR;orb.height=OS*DPR;orb.style.width=orb.style.height=OS+"px";ox.setTransform(DPR,0,0,DPR,0,0)}
+const TAU=Math.PI*2;
+function fib(n){const a=[];for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),t=i*2.39996;a.push([Math.cos(t)*r,y,Math.sin(t)*r])}return a}
+const SH={
+ sphere:fib(N),
+ torus:Array.from({length:N},(_,i)=>{const u=(i%40)/40*TAU,v=Math.floor(i/40)/(N/40)*TAU;return[(.68+.3*Math.cos(u))*Math.cos(v),.3*Math.sin(u),(.68+.3*Math.cos(u))*Math.sin(v)]}),
+ cube:Array.from({length:N},(_,i)=>{const f=i%6,n=Math.ceil(Math.sqrt(N/6)),j=Math.floor(i/6),a=(j%n)/(n-1)*1.4-.7,b=Math.floor(j/n)/(n-1)*1.4-.7,p=[[.7,a,b],[-.7,a,b],[a,.7,b],[a,-.7,b],[a,b,.7],[a,b,-.7]];return p[f]}),
+ helix:Array.from({length:N},(_,i)=>{const t=i/N,ang=t*TAU*3,y=t*2-1;if(i%9===0){const m=((i/9)%7)/6*2-1;return[Math.cos(ang)*.5*m,y,Math.sin(ang)*.5*m]}const s=i%2?Math.PI:0;return[Math.cos(ang+s)*.5,y,Math.sin(ang+s)*.5]}),
+ db:Array.from({length:N},(_,i)=>{const disc=i%3,a=(i/N)*TAU*14,y=-.7+disc*.7;if(i%5===0){const yy=-.95+((i*7)%N)/N*1.9;return[Math.cos(a)*.62,yy,Math.sin(a)*.62]}return[Math.cos(a)*.62,y+ (i%2?.25:-.25),Math.sin(a)*.62]}),
+ saturn:((F)=>Array.from({length:N},(_,i)=>{if(i<F.length){const p=F[i];return[p[0]*.5,p[1]*.5,p[2]*.5]}const a=i*2.39996,r=.72+((i*13)%100)/100*.32;return[Math.cos(a)*r,Math.sin(a)*r*.12,Math.sin(a)*r]}))(fib(Math.floor(N*.55))),
+ wave:Array.from({length:N},(_,i)=>{const n=Math.ceil(Math.sqrt(N)),x=(i%n)/(n-1)*2-1,z=Math.floor(i/n)/(n-1)*2-1;return[x*.85,0,z*.85]})
+};
+const MAP={top:["sphere","Prêt ?"],infos:["cube","Tableau"],"cal-s":["torus","Décembre"],"jour-s":["helix","Ta journée"],plan:["db","Pipeline"],questions:["saturn","Questions"],python:["wave","Python"],creneaux:["sphere","Semaine"]};
+const P=SH.sphere.map(p=>p.slice()),V=P.map(()=>[0,0,0]);let shape="sphere",rotY=0,rotX=-.35,tY=0,tX=-.35,cxo=W*.78,cyo=200,cR=200,kick=0;
+function orbKick(x,y){const d=Math.hypot(x-cxo,y-cyo);if(d<cR*1.3){kick=1;for(const v of V){v[0]+=(Math.random()-.5)*.25;v[1]+=(Math.random()-.5)*.25;v[2]+=(Math.random()-.5)*.25}}}
+let curSec=null,col=[17,17,17],col2=[255,255,255];
+function orbFrame(now){
+  const S=secs(),hero=document.getElementById("top");let hp=1;
+  if(hero){const r=hero.getBoundingClientRect();hp=Math.min(1,Math.max(0,-r.top/(r.height*.55)))}
+  // section sous l'objet (milieu de l'écran)
+  let sec=S[0];for(const s of S){const r=s.getBoundingClientRect();if(r.top<=H*.55)sec=s}
+  if(sec!==curSec){curSec=sec;const m=MAP[sec.id]||["sphere",""];if(m[0]!==shape){shape=m[0];for(const v of V){v[0]+=(Math.random()-.5)*.08;v[1]+=(Math.random()-.5)*.08}}tag.textContent=m[1]}
+  // position : grand dans le hero, petit en bas à droite ensuite
+  const big=W<700?{x:W*.74,y:Math.max(120,(hero?hero.getBoundingClientRect().top:0)+170),r:W*.2}:{x:W*.8,y:(hero?hero.getBoundingClientRect().top:0)+H*.3,r:Math.min(W*.15,210)};
+  const sm=W<700?{x:W-46,y:H-52,r:30}:{x:W-84,y:H-92,r:56};
+  const e=hp*hp*(3-2*hp),txp=big.x+(sm.x-big.x)*e,typ=big.y+(sm.y-big.y)*e,tr=big.r+(sm.r-big.r)*e;
+  cxo+=(txp-cxo)*.18;cyo+=(typ-cyo)*.18;cR+=(tr-cR)*.18;
+  // couleur selon la section
+  const k=COL[kindOf(sec)].o;const ta=k[0].split(",").map(Number),tb=k[1].split(",").map(Number);
+  for(let i=0;i<3;i++){col[i]+=(ta[i]-col[i])*.08;col2[i]+=(tb[i]-col2[i])*.08}
+  // rotation : automatique + suit la souris
+  const near=Math.hypot(sx-cxo,sy-cyo)<cR*2.2;
+  if(!RM)tY+=.004+kick*.04;
+  if(near){tX=-.35+(sy-cyo)/(cR*2.2)*.8;tY+=(sx-cxo)/(cR*2.2)*.02}else tX+=(-.35-tX)*.03;
+  rotY+=(tY-rotY)*.12;rotX+=(tX-rotX)*.08;kick*=.95;
+  const T=SH[shape],t=now/1000;
+  const cy=Math.cos(rotY),syy=Math.sin(rotY),cxr=Math.cos(rotX),sxr=Math.sin(rotX);
+  ox.clearRect(0,0,OS,OS);const h=OS/2,R=cR;
+  const lmx=sx-cxo,lmy=sy-cyo;
+  const pts=[];
+  for(let i=0;i<N;i++){
+    const p=P[i],q=T[i%T.length],v=V[i];
+    let qy=q[1];if(shape==="wave")qy=Math.sin(q[0]*3+t*1.6)*.18+Math.cos(q[2]*3+t*1.2)*.14;
+    v[0]+=(q[0]-p[0])*.045;v[1]+=(qy-p[1])*.045;v[2]+=(q[2]-p[2])*.045;v[0]*=.82;v[1]*=.82;v[2]*=.82;
+    p[0]+=v[0];p[1]+=v[1];p[2]+=v[2];
+    let x=p[0]*cy-p[2]*syy,z=p[0]*syy+p[2]*cy,y=p[1]*cxr-z*sxr;z=p[1]*sxr+z*cxr;
+    const per=1/(1.9-z*.6);let X=x*R*per*1.6,Y=y*R*per*1.6;
+    const dx=X-lmx,dy=Y-lmy,d2=dx*dx+dy*dy,rr=R*.55;
+    if(d2<rr*rr){const d=Math.sqrt(d2)||1,f=1-d/rr;X+=dx/d*f*R*.35;Y+=dy/d*f*R*.35;v[0]+=dx/d*f*.004;v[1]+=dy/d*f*.004}
+    pts.push(X+h,Y+h,z,f2(d2,rr));
+  }
+  function f2(d2,rr){return d2<rr*rr*2?1:0}
+  for(let i=0;i<pts.length;i+=4){const z=pts[i+2],a=.25+(z+1)*.38,s=(R>90?1.4:1)+(z+1)*(R>90?1.5:.8);
+    ox.fillStyle=pts[i+3]?`rgba(${col2.map(Math.round)},${Math.min(1,a+.2)})`:`rgba(${col.map(Math.round)},${Math.min(1,a)})`;
+    ox.beginPath();ox.arc(pts[i],pts[i+1],s/2,0,TAU);ox.fill()}
+  orb.style.transform=`translate3d(${cxo-h}px,${cyo-h}px,0)`;
+  const showTag=e>.9;tag.classList.toggle("on",showTag);if(showTag){tag.style.left=(cxo-tag.offsetWidth/2)+"px";tag.style.top=(cyo+cR*1.25)+"px"}
+}
+
+/* --- 3. curseur personnalisé + boutons magnétiques --- */
+let cur,ring,rx=0,ry=0;
+if(FINE&&!RM){cur=document.createElement("div");cur.id="cur";ring=document.createElement("div");ring.id="ring";document.body.append(cur,ring);
+  document.addEventListener("mouseover",e=>{ring.classList.toggle("big",!!e.target.closest("a,button,.day,[role=button],input,textarea,select"))});
+  addEventListener("mousedown",()=>ring.classList.add("down"));addEventListener("mouseup",()=>ring.classList.remove("down"));
+  document.addEventListener("mousemove",e=>{const b=e.target.closest&&e.target.closest(".cta,.cta2,.pri,.nh-cta a");document.querySelectorAll(".mag").forEach(m=>{if(m!==b){m.style.transform="";m.classList.remove("mag")}});
+    if(b){const r=b.getBoundingClientRect();b.classList.add("mag");b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`}},{passive:true});
+}
+
+/* --- 4. bandeau défilant entre l'accueil et le tableau --- */
+const hero=document.getElementById("top");let mqT=null,mqX=0,mqV=1;
+if(hero){const mq=document.createElement("div");mq.className="mq";mq.setAttribute("aria-hidden","true");
+  const one='<span>Python<i>✦</i><em>C</em><i>✦</i>TLC<i>✦</i>BDD 21/12<i>✦</i><em>AO 25/12</em><i>✦</i>Stats 28/12<i>✦</i></span>';
+  mq.innerHTML='<div class="mq-t">'+one.repeat(4)+'</div>';hero.after(mq);mqT=mq.firstChild}
+
+/* --- 5. titres qui se « décodent » comme des données --- */
+const GL="01<>/_#{}[]=*+";
+function scramble(el){const fin=el.dataset.fin||el.textContent;el.dataset.fin=fin;el.classList.add("scrm");const t0=performance.now(),D=700;
+  (function st(n){const p=Math.min(1,(n-t0)/D);let o="";for(let i=0;i<fin.length;i++){o+=(fin[i]===" "||i<p*fin.length)?fin[i]:GL[(Math.random()*GL.length)|0]}el.textContent=o;if(p<1)requestAnimationFrame(st)})(t0)}
+if(!RM&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){scramble(e.target);io.unobserve(e.target)}}),{threshold:.6});
+  flow.querySelectorAll("section h2").forEach(h=>{if(!h.children.length)io.observe(h)})}
+
+/* --- boucle --- */
+let lastScroll=scrollY;
+function loop(now){
+  sx+=(mx-sx)*.2;sy+=(my-sy)*.2;if(mx<-900){sx=sy=-999}
+  if(Math.abs(mx-sx)>.3||Math.abs(my-sy)>.3)dirty=true;
+  if(scrollY!==lastY){dirty=true;lastY=scrollY}
+  if(dirty||ripples.length){dirty=false;drawDots(now)}
+  if(!document.hidden)orbFrame(now);
+  if(cur){cur.style.transform=`translate3d(${mx}px,${my}px,0)`;rx+=(mx-rx)*.18;ry+=(my-ry)*.18;ring.style.transform=`translate3d(${rx}px,${ry}px,0)`}
+  if(mqT&&!RM){const dv=scrollY-lastScroll;lastScroll=scrollY;mqV+=((dv>=0?1:-1)*(1+Math.min(Math.abs(dv),60)*.12)-mqV)*.1;mqX-=mqV;const w=mqT.scrollWidth/4;if(mqX<-w)mqX+=w;if(mqX>0)mqX-=w;mqT.style.transform=`translate3d(${mqX}px,0,0)`}
+  requestAnimationFrame(loop);
+}
+size();addEventListener("resize",size);requestAnimationFrame(loop);
+})();
+
 </script>
 </body>
 </html>
