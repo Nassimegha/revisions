@@ -346,6 +346,32 @@ nav{background:rgba(255,255,255,.82);border-bottom-color:var(--line)}
 .day.today .dl b{background:var(--RD)}
 
 @media(max-width:700px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav a{flex:none}#sync{display:none}}
+/* scroll world */
+body{transition:background-color .9s ease}
+#flow{position:relative;isolation:isolate}
+#flow>section{position:relative;background:transparent}
+#flow>section>.wrap,#flow>section>.gridbg~.wrap{position:relative;z-index:2}
+#flow .hero,#flow .alt{background:transparent}
+#snake{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;overflow:visible}
+.sn-track{fill:none;stroke:rgba(22,24,29,.1);stroke-width:4;stroke-dasharray:2 12;stroke-linecap:round}
+.sn-body{fill:none;stroke:url(#sg);stroke-width:14;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 6px 10px rgba(0,0,0,.14))}
+.sn-h{fill:#16181d;stroke:#fff;stroke-width:3}
+.sn-tongue{stroke:#e5383b;stroke-width:2.5;fill:none;stroke-linecap:round}
+.sn-head{transition:opacity .3s}
+.dagfig{background:rgba(255,255,255,.82)!important;backdrop-filter:blur(2px)}
+.panel,.kpi,.hero .ex,.u,details.q,.cell:not(.off):not(.exam){background:#fff}
+.cell.off{background:rgba(255,255,255,.5)}
+.list{background:rgba(255,255,255,.9);border-radius:12px;padding:0 10px}
+#flow h2{display:inline-block}
+html.js-rv .rv{opacity:0;transform:translateY(34px) scale(.97);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0ms)}
+html.js-rv .rv.in{opacity:1;transform:none}
+html.js-rv .cal.rv{transform:translateY(40px) rotate(-.6deg)}
+html.js-rv .cal.rv.in{transform:none}
+@media(prefers-reduced-motion:no-preference){.sn-tongue{animation:flick 1.2s steps(2) infinite}@keyframes flick{50%{opacity:0}}}
+@media(max-width:600px){.sn-body{stroke-width:10}.sn-h{r:12}}
+
+#flow>section{padding-top:clamp(44px,5vw,72px)!important;padding-bottom:clamp(44px,5vw,72px)!important}
+@media(max-width:600px){.sn-body{stroke-width:7}.sn-track{stroke-width:3}}
 </style>
 </head>
 <body>
@@ -375,6 +401,7 @@ nav{background:rgba(255,255,255,.82);border-bottom-color:var(--line)}
 </div>
 </div>
 
+<main id="flow"><svg id="snake" aria-hidden="true"></svg>
 <section class="hero band" id="plan">
 <div class="gridbg" aria-hidden="true"></div>
 <div class="wrap" style="position:relative">
@@ -393,7 +420,7 @@ nav{background:rgba(255,255,255,.82);border-bottom-color:var(--line)}
 <section class="band calsec">
 <div class="wrap">
 <div class="calhead"><h2>Décembre 2026</h2><span class="hint">Clique sur un jour pour ouvrir sa liste</span></div>
-<div class="cal intro" id="cal" role="grid" aria-label="Calendrier de décembre"></div>
+<div class="cal" id="cal" role="grid" aria-label="Calendrier de décembre"></div>
 <div class="legend" id="legend"></div>
 </div>
 </section>
@@ -470,6 +497,7 @@ nav{background:rgba(255,255,255,.82);border-bottom-color:var(--line)}
 <footer style="margin-top:18px">Le plan de départ est une proposition : chaque tâche se modifie, se déplace ou se supprime. Sauvegarde automatique.</footer>
 </div>
 </section>
+</main>
 
 <script>
 {
@@ -996,6 +1024,54 @@ $("fNext").addEventListener("click",()=>{const ts=st.tasks.filter(t=>!t.done&&t.
 $("fClose").addEventListener("click",closeFocus);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("focus").hidden)closeFocus()});
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-fo]");if(!b)return;openFocus(st.tasks.find(t=>t.id===b.dataset.fo))});
+
+/* ---- scroll: snake, tones, reveals ---- */
+{
+const main=$("flow"),svg=$("snake");
+const TONES=["#fff6d1","#ffe9e4","#e6f6ea","#e8efff","#fff6d1","#ffe9e4","#e6f6ea"];
+let path=null,head=null,len=0,H=0,W=0,ticking=false;
+function build(){
+  W=main.clientWidth;H=main.offsetHeight;if(!W||!H)return;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.height=H+"px";
+  const g=Math.max(16,(W-Math.min(W,1240+2*Math.max(16,W*.05)))/2+Math.max(16,W*.05));
+  const xa=g/2,xb=W-g/2,amp=Math.max(0,g/2-12);
+  const secs=[...main.querySelectorAll(":scope>section")];const bounds=secs.slice(1).map(x=>x.offsetTop);
+  let side=0,y=24;let d=`M${xa},${y}`;const X=sd=>sd?xb:xa;
+  const run=(y1,y2,sd)=>{let yy=y1,k=0;while(y2-yy>160){const ny=Math.min(y2,yy+260);const wx=X(sd)+(sd?-1:1)*(k%2?-amp:amp);d+=` Q${wx},${(yy+ny)/2} ${X(sd)},${ny}`;yy=ny;k++}if(y2>yy)d+=` L${X(sd)},${y2}`;return y2};
+  for(const by of bounds){y=run(y,by-46,side);const ns=1-side;d+=` C${X(side)},${by-6} ${X(ns)},${by+6} ${X(ns)},${by+46}`;side=ns;y=by+46}
+  run(y,H-24,side);
+  svg.innerHTML=`<defs><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="#e5383b"/><stop offset=".25" stop-color="#ffb703"/><stop offset=".5" stop-color="#2b9348"/><stop offset=".75" stop-color="#1f6feb"/><stop offset="1" stop-color="#e5383b"/></linearGradient></defs>
+<path d="${d}" class="sn-track"/><path d="${d}" class="sn-body" id="snBody"/><g id="snHead" class="sn-head"><circle r="15" class="sn-h"/><circle cx="6" cy="-6" r="3.6" fill="#fff"/><circle cx="6" cy="6" r="3.6" fill="#fff"/><circle cx="7.2" cy="-6" r="1.7" fill="#16181d"/><circle cx="7.2" cy="6" r="1.7" fill="#16181d"/><path d="M15,0 l9,-3 m-9,3 l9,3" class="sn-tongue"/></g>`;
+  path=$("snBody");head=$("snHead");len=path.getTotalLength();path.style.strokeDasharray=len;update();
+}
+function update(){
+  ticking=false;if(!path)return;
+  const r=main.getBoundingClientRect();const ty=Math.min(H-24,Math.max(0,innerHeight*.62-r.top));const p=ty/H;
+  let lo=0,hi=len;for(let i=0;i<22;i++){const mid=(lo+hi)/2;if(path.getPointAtLength(mid).y<ty)lo=mid;else hi=mid}
+  const l=Math.max(1,lo);path.style.strokeDashoffset=(len-l).toFixed(1);
+  const a=path.getPointAtLength(l),b=path.getPointAtLength(Math.max(0,l-3));const ang=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;
+  head.setAttribute("transform",`translate(${a.x.toFixed(1)},${a.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+  head.style.opacity=p>0.002?1:0;
+}
+addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
+if(window.ResizeObserver){let t;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(build,120)}).observe(main)}
+addEventListener("load",build);build();
+
+const secs=[...main.querySelectorAll(":scope>section")];
+secs.forEach((s,i)=>s.dataset.tone=TONES[i%TONES.length]);
+if(window.IntersectionObserver){
+  const to=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.body.style.backgroundColor=e.target.dataset.tone},{rootMargin:"-45% 0px -45% 0px"});
+  secs.forEach(s=>to.observe(s));
+  const top=new IntersectionObserver(es=>{if(es[0].isIntersecting)document.body.style.backgroundColor="#ffffff"},{threshold:.5});top.observe(document.querySelector(".nh"));
+  if(!RM){
+    document.documentElement.classList.add("js-rv");
+    const els=main.querySelectorAll("h2,.sub,.panel,.dagfig,.kpi,.ex,.cal,.console,details.q,.scroll,.note,.calhead,.u");
+    const ro2=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add("in");ro2.unobserve(e.target)}},{rootMargin:"0px 0px -8% 0px"});
+    els.forEach((el,i)=>{el.classList.add("rv");const sib=[...el.parentElement.children].indexOf(el);el.style.setProperty("--d",Math.min(sib,6)*70+"ms");ro2.observe(el)});
+    setTimeout(()=>els.forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight)el.classList.add("in")}),60);
+  }
+}
+}
 
 renderStatic();renderQ();
 log("INFO",`pipeline chargé : ${st.tasks.length} tâches sur ${DAYS.length} jours, ${st.tasks.filter(t=>t.done).length} réussies`);
