@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan de révisions décembre</title>
+<meta name="claude:search" content="Planning de révisions modifiable pour un étudiant jusqu'à fin décembre : un grand calendrier du mois avec les séances colorées par module, les jours d'examen en couleur, un compte à rebours, une liste du jour à cocher, et un report automatique des tâches non faites selon des modules prioritaires. Comprend aussi des questions d'entraînement par module avec réponses à dévoiler. Ressemble à un agenda d'étudiant ou un tableau de bord de révision.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and dense, a student's working agenda
+   IDEA a printed exam-season wall planner: one strip of days, coloured blocks per subject, exam flags
+   PICTURE the day strip, each day a column stacking its study blocks (filled = fait), exams flagged
+   COLOUR white ground, near-black ink, module colours as the working palette, red for SDA priority
+   TYPE Outfit 700 display + Inter text
+   LAYOUT title + exam countdowns on top, full-width strip, then day list beside progress; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111317);--ink:light-dark(#15171a,#eceef1);--mut:light-dark(#5d636b,#9aa1ab);--line:light-dark(#e3e5e8,#2a2e35);--soft:light-dark(#f4f5f7,#1a1d23);--acc:#e0452b;
+--SDA:#e0452b;--BDD:#1f6feb;--AO:#7a4cc2;--STA:#0b8a8a;--PY:#d99a00;--TLC:#d63384;--COM:#6b7280}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:28px}
+h3{font-size:19px}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav .brand{font:700 19px Outfit,sans-serif;margin-right:8px}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+#sync{margin-left:auto;font-size:13px;color:var(--mut)}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end}
+.sub{color:var(--mut);margin:10px 0 0;max-width:60ch}
+.exams{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px}
+.ex{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-top:5px solid var(--c)}
+.ex b{font:700 28px/1 Outfit,sans-serif;display:block}
+.ex span{font-size:13px;color:var(--mut);display:block}
+.ex input{font:13px Inter,sans-serif;border:0;background:none;color:var(--mut);padding:0;width:100%}
+.strip{display:flex;gap:4px;overflow-x:auto;padding:28px 0 6px;margin-top:22px;scroll-snap-type:x proximity}
+.day{flex:1 0 40px;display:flex;flex-direction:column;align-items:stretch;cursor:pointer;border-radius:8px;padding:4px 3px;border:2px solid transparent;background:none;color:inherit;font:inherit;scroll-snap-align:start;position:relative}
+.day:focus-visible{outline:2px solid var(--ink)}
+.day.sel{border-color:var(--ink)}
+.day.past{opacity:.55}
+.stack{height:220px;display:flex;flex-direction:column-reverse;gap:2px;justify-content:flex-start}
+.blk{border-radius:3px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1.5px solid var(--c)}
+.blk.done{background:var(--c)}
+.dl{text-align:center;font-size:13px;margin-top:6px;line-height:1.2}
+.dl b{display:block;font:700 17px Outfit,sans-serif}
+.day.today .dl b{background:var(--ink);color:var(--bg);border-radius:6px}
+.flag{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font:700 12px Inter,sans-serif;color:#fff;background:var(--c);padding:2px 6px;border-radius:4px;white-space:nowrap}
+.cd{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline}
+.cd .big{font:700 clamp(30px,4.6vw,46px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cd .lab{font-size:15px;color:var(--mut)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:26px}
+.wh{font-size:13px;font-weight:600;color:var(--mut);padding:0 4px}
+.cell{min-height:118px;border:1px solid var(--line);border-radius:10px;padding:7px 8px;text-align:left;display:flex;flex-direction:column;gap:3px;background:var(--bg);color:inherit;font:inherit;cursor:pointer;position:relative}
+.cell:hover{border-color:var(--ink)}
+.cell.off{opacity:.35;cursor:default;background:var(--soft)}
+.cell.past{background:var(--soft)}
+.cell.exam{background:color-mix(in srgb,var(--c) 16%,var(--bg));border:2px solid var(--c)}
+.cell.today{outline:3px solid var(--ink);outline-offset:-1px}
+.cell.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell .n{display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+.cell .n b{font:700 20px Outfit,sans-serif}
+.cell .n small{font-size:12px;color:var(--mut);white-space:nowrap}
+.cell .eb{font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:4px;padding:1px 5px;align-self:flex-start;white-space:nowrap}
+.cell .ch{font-size:12px;line-height:1.25;border-left:4px solid var(--c);padding-left:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cell .ch.done{text-decoration:line-through;color:var(--mut)}
+.cell .dots{display:none;gap:3px;flex-wrap:wrap}
+.cell .dots i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.alert{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--acc) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.dhead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.dhead small{color:var(--mut);font-size:14px}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.task{display:grid;grid-template-columns:auto 4.6em minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 2px;border-bottom:1px solid var(--line)}
+.task .tm{font:700 17px Outfit,sans-serif;white-space:nowrap;padding-top:1px}
+.task .tm small{display:block;font:500 13px Inter,sans-serif;color:var(--mut)}
+.task .tt{font-weight:500}
+.task.done .tt{text-decoration:line-through;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--c);border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.chk{width:26px;height:26px;margin:2px 0 0;accent-color:var(--ink);cursor:pointer}
+.ib{display:flex;gap:4px}
+button,.btn{font:600 15px Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pri:hover{background:var(--ink);opacity:.88}
+.ghost{border:0;padding:6px 8px;min-height:40px;min-width:40px;color:var(--mut)}
+.empty{color:var(--mut);padding:18px 0}
+.panel{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.panel+.panel{margin-top:16px}
+.prog{display:grid;grid-template-columns:3.4em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c)}
+.prog .n{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+form.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+form.f .full{grid-column:1/-1}
+label{font-size:13px;color:var(--mut);display:block}
+input,select,textarea{font:16px Inter,sans-serif;width:100%;padding:9px 10px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:15px}
+.note p{margin:.5em 0}
+.qtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.qtabs button[aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+details.q{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:12px 14px}
+details.q summary{cursor:pointer;font-weight:600;list-style:none}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::after{content:" Voir la réponse";font-weight:500;color:var(--mut);font-size:13px}
+details.q[open] summary::after{content:""}
+details.q div{margin-top:8px;color:var(--ink);white-space:pre-line}
+details.q code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.alt{background:var(--soft)}
+.ed{background:var(--soft);border-radius:10px;padding:12px;margin:6px 0 10px}
+footer{color:var(--mut);font-size:13px}
+@media(max-width:900px){.top,.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.cal{gap:3px}.cell{min-height:70px;padding:4px 5px}.cell .ch{display:none}.cell .dots{display:flex}.cell .eb{font-size:11px;padding:0 3px}.cell .n small{display:none}.wh{font-size:12px;text-align:center;padding:0}}
+@media(max-width:600px){.qs{grid-template-columns:minmax(0,1fr)}.day{flex-basis:36px}.stack{height:160px}.task{grid-template-columns:auto 4em minmax(0,1fr)}.task .ib{grid-column:3}form.f{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
+/* motion and hero */
+.hero{position:relative;overflow:hidden;background:#0f1220;color:#f3f4f8;--mut:#a9b0c3;--line:rgba(255,255,255,.14);padding-block:clamp(36px,6vw,80px)}
+.hero h1{font-size:clamp(34px,5.4vw,60px);max-width:14ch}
+.hero .sub{color:#c4c9d8}
+.aur{position:absolute;inset:0;pointer-events:none}
+.aur i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;opacity:.5;background:radial-gradient(closest-side,var(--k),transparent 70%)}
+.aur i:nth-child(1){--k:#e0452b;left:-18vmax;top:-30vmax}
+.aur i:nth-child(2){--k:#1f6feb;right:-20vmax;top:-20vmax}
+.aur i:nth-child(3){--k:#d63384;left:30%;bottom:-40vmax;opacity:.35}
+.aur i:nth-child(4){--k:#d99a00;right:10%;bottom:-45vmax;opacity:.25}
+.hero .ex{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);backdrop-filter:blur(6px);transition:transform .25s ease,background .25s}
+.hero .ex:hover{transform:translateY(-3px);background:rgba(255,255,255,.1)}
+.hero .ex input{color:#a9b0c3;color-scheme:dark}
+.cd{display:block;margin-top:26px}
+.cd .lab{margin:0 0 10px;color:#c4c9d8;font-size:15px}
+.cd .lab b{color:#fff}
+.units{display:flex;gap:10px;flex-wrap:wrap}
+.u{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-top:3px solid var(--c,#e0452b);border-radius:12px;padding:10px 12px 8px;min-width:76px;text-align:center}
+.u b{display:block;font:700 clamp(30px,4.4vw,44px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.u span{font-size:12px;color:#a9b0c3}
+.calsec{padding-bottom:12px}
+.calhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.calhead .hint{color:var(--mut);font-size:14px}
+.cal{margin-top:14px}
+.cell{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .2s}
+.cell:not(.off):hover{transform:translateY(-3px);box-shadow:0 10px 24px -14px rgba(0,0,0,.45)}
+.cell.today::before{content:"Aujourd'hui";position:absolute;right:6px;bottom:5px;font-size:11px;font-weight:600;color:var(--mut)}
+.chk{appearance:none;-webkit-appearance:none;width:28px;height:28px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 45%,transparent);display:grid;place-items:center;transition:background .2s,border-color .2s,transform .15s}
+.chk:hover{transform:scale(1.08)}
+.chk::after{content:"";width:7px;height:13px;border:solid var(--bg);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg) scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.chk:checked{background:var(--ink);border-color:var(--ink)}
+.chk:checked::after{transform:translateY(-2px) rotate(45deg) scale(1)}
+.task{transition:background .2s}
+.task:hover{background:var(--soft)}
+.pt{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:50}
+.prog b{white-space:nowrap}
+nav{backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+@media(prefers-reduced-motion:no-preference){
+.aur i:nth-child(1){animation:drift 18s ease-in-out infinite alternate}
+.aur i:nth-child(2){animation:drift 22s ease-in-out infinite alternate-reverse}
+.aur i:nth-child(3){animation:drift 26s ease-in-out infinite alternate}
+.aur i:nth-child(4){animation:drift 20s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+.hero h1,.hero .sub,.cd,.hero .ex{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.hero .sub{animation-delay:.08s}.cd{animation-delay:.16s}
+.hero .ex:nth-child(1){animation-delay:.2s}.hero .ex:nth-child(2){animation-delay:.27s}.hero .ex:nth-child(3){animation-delay:.34s}.hero .ex:nth-child(4){animation-delay:.41s}
+.cal.intro .cell{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*18ms + .25s)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.u b.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:.2;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.list.swap li{animation:slide .4s cubic-bezier(.2,.8,.2,1) both}
+.list.swap li:nth-child(2){animation-delay:.04s}.list.swap li:nth-child(3){animation-delay:.08s}.list.swap li:nth-child(4){animation-delay:.12s}.list.swap li:nth-child(5){animation-delay:.16s}.list.swap li:nth-child(n+6){animation-delay:.2s}
+@keyframes slide{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.pt{animation:fly 1s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.alert{animation:rise .45s ease both}
+.cell.exam{animation:none}
+.cell.exam .eb{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}}
+}
+@media(max-width:600px){.u{min-width:0;flex:1;padding:8px 4px}.units{gap:6px}.cell.today::before{display:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+<a href="#plan" class="brand">Révisions ID-1</a><a href="#plan">Calendrier</a><a href="#jour">Ma journée</a><a href="#questions">Questions</a><a href="#python">Stratégie Python</a><a href="#creneaux">Créneaux libres</a>
+<span id="sync">Sauvegarde sur cet appareil</span>
+</nav>
+
+<section class="hero band" id="plan">
+<div class="aur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="wrap" style="position:relative">
+<div class="top">
+<div>
+<h1>Plan de révisions jusqu'au 31 décembre</h1>
+<p class="sub">Filière ID-1, semestre 1. Clique sur un jour pour voir ses tâches et coche ce que tu fais. Ce qui n'est pas fait se reporte tout seul, en donnant la priorité à Python, au C et à TLC.</p>
+<div class="cd" id="cd"></div>
+</div>
+<div class="exams" id="exams"></div>
+</div>
+</div>
+</section>
+<section class="band calsec">
+<div class="wrap">
+<div class="calhead"><h2>Décembre 2026</h2><span class="hint">Clique sur un jour pour ouvrir sa liste</span></div>
+<div class="cal intro" id="cal" role="grid" aria-label="Calendrier de décembre"></div>
+<div class="legend" id="legend"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap main">
+<div>
+<div id="jour"></div><div id="alert"></div>
+<div class="dhead"><h2 id="dtitle" tabindex="-1">Aujourd'hui</h2><small id="dsum"></small></div>
+<ul class="list" id="list"></ul>
+<div class="row">
+<button class="pri" id="addBtn" type="button">Ajouter une tâche ce jour</button>
+<button id="undoBtn" type="button" disabled>Annuler</button>
+<button id="endBtn" type="button">Terminer ma journée</button>
+<button id="replanBtn" type="button">Réajuster le plan</button>
+</div>
+<div id="formWrap"></div>
+</div>
+<aside>
+<div class="panel">
+<h3>Priorités du report</h3>
+<p style="font-size:14px;color:var(--mut);margin:6px 0 8px">Les tâches en retard de ces modules sont replacées en premier, dans les créneaux les plus proches.</p>
+<div class="qtabs" id="prio" style="margin:0"></div>
+</div>
+<div class="panel">
+<h3>Avancement par module</h3>
+<div id="prog" style="margin-top:10px"></div>
+</div>
+<div class="panel note">
+<h3>Règles du plan</h3>
+<p>Le C passe en premier presque chaque soir : c'est le module le plus lourd. BDD occupe les après-midis jusqu'au 21, puis AO et SE jusqu'au 25, puis les statistiques jusqu'au 28.</p>
+<p>Les TP1 et TP2 de TLC sont calés avant la séance du samedi 12.</p>
+<p>Le soir, « Terminer ma journée » envoie ce qui n'est pas coché vers le lendemain (ou le jour libre suivant), dans l'ordre de tes priorités. Une tâche oubliée est aussi reportée toute seule à la prochaine ouverture du site.</p>
+<p>Une journée de révision va jusqu'à 5h du matin : une séance à 1h compte encore pour la veille.</p>
+</div>
+</aside>
+</div>
+</section>
+
+<section class="band alt" id="questions">
+<div class="wrap">
+<h2>Questions d'entraînement</h2>
+<p class="sub">Réponds de tête ou sur papier avant d'ouvrir la réponse. Une question que tu rates devient une tâche avec le bouton sous la réponse.</p>
+<div class="qtabs" id="qtabs"></div>
+<div class="row" style="margin:0 0 12px"><button type="button" id="rnd">Question au hasard</button></div>
+<div class="qs" id="qs"></div>
+</div>
+</section>
+
+<section class="band" id="python">
+<div class="wrap main">
+<div class="note">
+<h2>Certification Python Data Associate</h2>
+<p><b>Le compteur affichait environ 2 jours restants le 9 décembre, donc la fenêtre se ferme vers le vendredi 11.</b> DataCamp donne 30 jours pour réussir les deux épreuves (PY101 puis le pratique PY501P), deux tentatives chacune. Si la fenêtre expire, il faut attendre 14 jours avant de se réinscrire, sans exception (<a href="https://support.datacamp.com/hc/en-us/articles/7633622364055-DataCamp-Certifications-Frequently-Asked-Questions">FAQ DataCamp</a>).</p>
+<p>Avec six cours non commencés (environ 24 h) et les TP de TLC à rendre, réussir PY101 et PY501P avant vendredi n'est pas réaliste. La stratégie proposée :</p>
+<p>1. Jeudi soir, si Intermediate Python est terminé, passe PY101 une fois comme test de reconnaissance : la fenêtre est perdue de toute façon, et tu verras le type de questions.<br>2. Laisse la fenêtre expirer. Tu pourras te réinscrire vers le 26 décembre.<br>3. Avance les cours dans les créneaux Python du plan (pandas d'abord, il est au cœur de l'examen). Intro to Statistics in Python est placé juste avant l'examen de statistiques : il révise les deux à la fois.<br>4. Réinscris-toi après le 28 décembre, une fois les examens passés, et vise l'examen début janvier avec 30 jours devant toi.</p>
+</div>
+<div class="panel">
+<h3>Cours du parcours</h3>
+<table><tbody id="pyt"></tbody></table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="creneaux">
+<div class="wrap">
+<h2>Créneaux libres de la semaine</h2>
+<p class="sub">Seuls les cours en bleu de l'emploi du temps sont comptés : statistique lundi, Python mercredi, AO et C vendredi, TLC samedi. Tout le reste est du temps de révision. Ce soir exceptionnellement : 21h à 3h avec des pauses.</p>
+<div class="scroll"><table><thead><tr><th>Jour</th><th>Cours</th><th>Créneaux de révision</th></tr></thead><tbody id="slots"></tbody></table></div>
+<footer style="margin-top:18px">Le plan de départ est une proposition : chaque tâche se modifie, se déplace ou se supprime. Sauvegarde automatique.</footer>
+</div>
+</section>
+
+<script>
+{
+const MODS={SDA:"C : structures de données et algo",BDD:"Bases de données",AO:"Architecture et SE",STA:"Statistique",PY:"Python",TLC:"Langages et compilation",COM:"Communication pro"};
+const Y=2026;const L=m=>m==="SDA"?"C":m==="STA"?"Stats":m;
+const SLOTS={0:[["09:00","13:00"],["14:30","19:00"],["20:30","23:00"]],1:[["08:30","14:00"],["17:00","23:00"]],2:[["09:00","13:00"],["14:30","19:00"],["20:30","23:00"]],3:[["09:00","13:00"],["14:00","16:15"],["19:00","23:00"]],4:[["09:00","13:00"],["14:30","19:00"],["20:30","23:00"]],5:[["10:45","14:15"],["19:00","23:00"]],6:[["08:30","10:15"],["17:00","23:00"]]};
+const SPECIAL={"2026-12-09":[["14:00","16:15"],["21:00","03:00"]]};
+const COURS={1:"14h30 à 16h30 Statistique (Pr. Addam)",2:"Aucun cours suivi",3:"16h30 à 18h30 Python (CM)",4:"Aucun cours suivi",5:"8h30 TP AO · 14h30 AO (CM) · 16h30 C (CM)",6:"10h30 TLC (CM) · 14h30 TP TLC",0:"Aucun cours"};
+const WD=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const WDL=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+const pad=n=>String(n).padStart(2,"0");
+const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const toM=t=>{if(!t)return 0;let[h,m]=t.split(":").map(Number);if(h<5)h+=24;return h*60+m};
+const toT=m=>pad(Math.floor(m/60)%24)+":"+pad(m%60);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const START=Y+"-12-09",END=Y+"-12-31";
+const studyDay=()=>{const t=new Date();t.setHours(t.getHours()-5);return ds(t)};
+let TODAY=studyDay();
+if(TODAY<START)TODAY=START;
+const DAYS=[];for(let d=START;d<=END;d=addD(d,1))DAYS.push(d);
+
+const SEED=[
+["12-09","14:15",120,"TLC","Relire le cours (automates, expressions régulières) et lire l'énoncé du TP1"],
+["12-09","21:00",90,"STA","Addam, démarrage : vocabulaire, tableaux et graphiques, moyenne, médiane, mode"],
+["12-09","22:45",75,"STA","Addam : dispersion (variance, écart-type, quartiles, boîte à moustaches)"],
+["12-09","00:15",60,"SDA","Complexité : notations O, Θ, Ω et récursivité"],
+["12-09","01:30",45,"PY","Intermediate Python, chapitre 1 : Matplotlib"],
+["12-09","02:15",45,"STA","Addam : premiers exercices du TD, puis dodo"],
+["12-10","14:30",120,"TLC","TP1 : écrire et tester le code (analyseur, automate)",Y+"-12-12"],
+["12-10","19:00",120,"PY","Intermediate Python, chapitres 2 et 3 : dictionnaires, pandas, logique"],
+["12-10","21:00",60,"SDA","Listes chaînées : insertion, suppression, inversion"],
+["12-11","19:00",120,"TLC","TP2 : réaliser le travail demandé",Y+"-12-12"],
+["12-11","21:00",60,"PY","Intermediate Python, chapitres 4 et 5 : boucles, étude de cas"],
+["12-12","08:30",120,"TLC","Finaliser et relire TP1 et TP2 avant la séance",Y+"-12-12"],
+["12-12","18:30",90,"BDD","Modèle entité-association : entités, associations, cardinalités"],
+["12-12","20:15",75,"SDA","Piles et files : implémentation tableau et liste"],
+["12-13","09:00",120,"SDA","Arbres binaires et ABR : parcours, insertion, suppression"],
+["12-13","11:15",105,"BDD","Passage du modèle E/A au modèle relationnel"],
+["12-13","14:30",120,"BDD","Algèbre relationnelle : sélection, projection, jointure, division"],
+["12-13","16:45",90,"STA","Statistique descriptive : moyenne, médiane, variance, quartiles"],
+["12-13","20:30",75,"PY","Data Manipulation with pandas, chapitre 1"],
+["12-14","10:30",120,"BDD","SQL : SELECT, WHERE, jointures, ORDER BY"],
+["12-14","19:00",120,"SDA","Tris : fusion, rapide, par tas (complexités et traces)"],
+["12-14","21:15",45,"AO","Numération : binaire, hexadécimal, complément à 2"],
+["12-15","14:30",120,"SDA","Arbres AVL et tas binaires : rotations, insertion, extraction"],
+["12-15","16:45",105,"BDD","Dépendances fonctionnelles, fermeture, clés"],
+["12-15","19:30",90,"AO","Logique combinatoire : portes, algèbre de Boole, Karnaugh"],
+["12-15","21:00",60,"PY","Data Manipulation with pandas, chapitre 2"],
+["12-16","14:30",120,"BDD","SQL avancé : GROUP BY, HAVING, sous-requêtes"],
+["12-16","19:00",90,"SDA","Graphes : représentations, BFS, DFS"],
+["12-16","20:45",60,"COM","Communication : mail pro, CV, lettre de motivation (FR et EN)"],
+["12-17","14:30",120,"BDD","Normalisation : 1FN, 2FN, 3FN, BCNF avec exercices"],
+["12-17","19:00",120,"SDA","Tables de hachage et exercices de TD"],
+["12-17","21:00",60,"STA","Probabilités : lois binomiale, Poisson, normale"],
+["12-18","19:00",120,"BDD","Exercices de TD : modélisation complète d'un cas"],
+["12-18","21:00",60,"SDA","Exercices : récurrences et théorème maître"],
+["12-19","08:30",120,"BDD","Annale BDD chronométrée"],
+["12-19","18:30",120,"SDA","Graphes : Dijkstra, arbres couvrants (Prim, Kruskal)"],
+["12-19","20:45",60,"PY","Data Manipulation with pandas, chapitres 3 et 4"],
+["12-20","09:00",180,"BDD","Fiche de synthèse BDD et correction des erreurs de l'annale"],
+["12-20","14:30",120,"BDD","Deuxième annale ou série SQL, puis repos"],
+["12-20","17:00",90,"AO","Architecture : structure du processeur, cycle d'instruction"],
+["12-21","19:00",120,"AO","Mémoire : hiérarchie, cache, localité"],
+["12-22","14:30",120,"AO","Exercices de TD d'architecture"],
+["12-22","16:45",105,"AO","SE : processus, threads, états"],
+["12-22","19:30",90,"AO","SE : ordonnancement FCFS, SJF, RR, priorités"],
+["12-22","21:00",60,"SDA","Révision rapide : arbres et tas"],
+["12-23","14:30",120,"AO","SE : mémoire virtuelle, pagination, segmentation"],
+["12-23","19:00",120,"AO","SE : synchronisation, sémaphores, interblocage"],
+["12-23","21:00",60,"STA","Variables aléatoires : espérance, variance"],
+["12-24","14:30",120,"AO","Annale AO et SE chronométrée"],
+["12-24","19:00",120,"AO","Fiche de synthèse AO et SE, correction de l'annale"],
+["12-25","19:00",120,"STA","Échantillonnage et intervalles de confiance"],
+["12-26","08:30",120,"STA","Tests d'hypothèses : moyenne, proportion, erreurs de type I et II"],
+["12-26","18:30",120,"PY","Introduction to Statistics in Python (révise aussi les stats)"],
+["12-26","20:45",60,"STA","Exercices : tests et intervalles"],
+["12-27","09:00",120,"STA","Annale de statistique chronométrée"],
+["12-27","11:15",105,"STA","Khi-deux, corrélation et régression linéaire"],
+["12-27","14:30",120,"STA","Fiche de synthèse et correction de l'annale"],
+["12-27","17:00",90,"SDA","Exercices : listes et arbres"],
+["12-28","19:00",120,"SDA","Programmation dynamique et algorithmes gloutons"],
+["12-29","14:30",120,"SDA","Annale ou série de TD de C complète"],
+["12-29","19:30",90,"PY","Joining Data with pandas"],
+["12-29","21:00",60,"TLC","Grammaires : FIRST, FOLLOW, récursivité à gauche"],
+["12-30","14:30",120,"SDA","Graphes : exercices de chemins et parcours"],
+["12-30","19:00",120,"PY","Introduction to Data Visualization with Seaborn"],
+["12-30","21:00",60,"TLC","Analyse syntaxique LL(1) : table d'analyse"],
+["12-31","14:30",120,"SDA","Fiche de synthèse du C"],
+["12-31","19:00",120,"PY","Exploratory Data Analysis in Python et réinscription à la certification"]
+].map((r,i)=>({id:"s"+i,d:Y+"-"+r[0],t:r[1],n:r[2],m:r[3],x:r[4],dl:r[5]||"",done:false}));
+
+const EXSEED=[{m:"BDD",x:"Examen BDD",d:Y+"-12-21"},{m:"AO",x:"Examen AO",d:Y+"-12-25"},{m:"STA",x:"Examen stats",d:Y+"-12-28"},{m:"TLC",x:"TP1 et TP2",d:Y+"-12-12"},{m:"PY",x:"Fin certif.",d:Y+"-12-11"}];
+
+const LS="revplan-v2";
+let st=null;
+try{st=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
+if(!st||!Array.isArray(st.tasks))st={tasks:SEED,ex:EXSEED};
+if(!Array.isArray(st.ex))st.ex=EXSEED;
+if(!Array.isArray(st.prio))st.prio=["PY","SDA","TLC"];
+let sel=DAYS.includes(TODAY)?TODAY:START;
+let hist=[];let editing=null;let adding=false;
+
+const $=id=>document.getElementById(id);
+const exOf=m=>st.ex.find(e=>e.m===m&&e.x.startsWith("Examen"));
+const lastDay=t=>{if(t.dl)return t.dl;const e=exOf(t.m);return e?addD(e.d,-1):END};
+const dur=n=>n>=60?(Math.floor(n/60)+" h"+(n%60?" "+pad(n%60):"")):n+" min";
+const fmtD=s=>{const d=pd(s);return WDL[d.getDay()]+" "+d.getDate()+" décembre"};
+const slotsOf=s=>SPECIAL[s]||SLOTS[pd(s).getDay()];
+const cap=s=>slotsOf(s).reduce((a,[x,y])=>a+toM(y)-toM(x),0);
+const dayTasks=s=>st.tasks.filter(t=>t.d===s).sort((a,b)=>toM(a.t)-toM(b.t));
+const used=s=>dayTasks(s).reduce((a,t)=>a+Number(t.n||0),0);
+const daysTo=s=>Math.round((pd(s)-pd(TODAY))/864e5);
+
+function nextStart(s,n){
+  const busy=dayTasks(s).map(t=>[toM(t.t),toM(t.t)+Number(t.n)]);
+  for(const[a,b]of slotsOf(s)){
+    let p=toM(a);const e=toM(b);
+    for(const[x,y]of busy.sort((u,v)=>u[0]-v[0]))if(x<p+n&&y>p)p=Math.max(p,y);
+    if(p+n<=e)return toT(p);
+  }
+  return null;
+}
+function overdue(){return st.tasks.filter(t=>!t.done&&t.d<TODAY)}
+function replan(list,from){
+  from=from||TODAY;
+  const pr=m=>{const i=st.prio.indexOf(m);return i<0?99:i};
+  const late=(list||overdue()).sort((a,b)=>pr(a.m)-pr(b.m)||lastDay(a).localeCompare(lastDay(b)));
+  if(!late.length)return 0;
+  snap();
+  for(const t of late)t.d="~";
+  for(const t of late){
+    const lim=lastDay(t);let placed=false;
+    for(const d of DAYS){
+      if(d<from||d>lim)continue;
+      if(used(d)+Number(t.n)>cap(d))continue;
+      const at=nextStart(d,Number(t.n));if(!at)continue;
+      t.d=d;t.t=at;placed=true;break;
+    }
+    if(!placed){
+      let best=from;
+      if(lim>=from){let bu=1e9;for(const d of DAYS){if(d<from||d>lim)continue;const u=used(d)/cap(d);if(u<bu){bu=u;best=d}}}
+      else if(!t.x.startsWith("Urgent"))t.x="Urgent : "+t.x;
+      const end=dayTasks(best).reduce((a,o)=>Math.max(a,toM(o.t)+Number(o.n)),0);
+      t.d=best;t.t=nextStart(best,Number(t.n))||toT(Math.min(Math.max(end,toM("19:00")),23*60));
+    }
+  }
+  save();render();return late.length;
+}
+function endDay(){
+  const left=st.tasks.filter(t=>t.d===sel&&!t.done);
+  if(!left.length){notice="Tout est fait pour ce jour, bravo.";renderDay();return}
+  const from=addD(sel,1)>END?sel:addD(sel,1);
+  replan(left,from);
+  notice=`${left.length} tâche${left.length>1?"s":""} non terminée${left.length>1?"s":""} envoyée${left.length>1?"s":""} à partir du ${pd(from).getDate()} décembre, selon tes priorités.`;renderDay();
+}
+function snap(){hist.push(JSON.stringify(st.tasks));if(hist.length>30)hist.shift();$("undoBtn").disabled=false}
+function undo(){if(!hist.length)return;st.tasks=JSON.parse(hist.pop());$("undoBtn").disabled=!hist.length;save();render()}
+
+function renderExams(){
+  $("exams").innerHTML=st.ex.filter(e=>e.x.startsWith("Examen")).map(e=>{const n=daysTo(e.d);
+    return `<div class="ex" style="--c:var(--${e.m})"><b>${n>0?"J-"+n:n===0?"Jour J":"Passé"}</b><span>${esc(e.x)}</span><input type="date" aria-label="Date ${esc(e.x)}" data-ex="${esc(e.m)}" value="${esc(e.d)}" min="${START}" max="2027-02-28"></div>`}).join("")+
+    `<div class="ex" style="--c:var(--SDA)"><b>Priorité</b><span>C, date d'examen à confirmer</span></div>`;
+}
+function renderCal(){
+  const first=pd(Y+"-12-01");const lead=(first.getDay()+6)%7;const start=addD(Y+"-12-01",-lead);
+  let h=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(x=>`<div class="wh">${x}</div>`).join("");
+  for(let i=0;i<42;i++){const d=addD(start,i);const dt=pd(d);if(i%7===0&&d>END)break;
+    const inR=d>=START&&d<=END;const ex=st.ex.filter(e=>e.d===d);const ts=dayTasks(d);const dn=ts.filter(t=>t.done).length;
+    const main=ex.find(e=>e.x.startsWith("Examen"))||ex[0];
+    const cls="cell"+(inR?"":" off")+(d<TODAY&&inR?" past":"")+(d===TODAY?" today":"")+(d===sel?" sel":"")+(main?" exam":"");
+    const chips=ts.slice(0,3).map(t=>`<span class="ch${t.done?" done":""}" style="--c:var(--${esc(t.m)})">${esc(L(t.m))} · ${esc(t.x)}</span>`).join("")+(ts.length>3?`<span class="ch" style="--c:var(--line)">+${ts.length-3} autres</span>`:"");
+    const dots=`<span class="dots">${ts.map(t=>`<i style="--c:var(--${esc(t.m)})${t.done?"":";opacity:.4"}"></i>`).join("")}</span>`;
+    h+=`<button type="button" class="${cls}" style="--i:${i}${main?`;--c:var(--${esc(main.m)})`:""}"${inR?` data-d="${d}"`:" disabled"} aria-label="${fmtD(d)}, ${ts.length} tâches${main?", "+esc(main.x):""}"><span class="n"><b>${dt.getDate()}</b>${ts.length?`<small>${dn}/${ts.length} faites</small>`:""}</span>${ex.map(e=>`<span class="eb" style="--c:var(--${esc(e.m)})">${esc(e.x)}</span>`).join("")}${inR?chips+dots:""}</button>`;
+  }
+  $("cal").innerHTML=h;
+  $("legend").innerHTML=Object.keys(MODS).map(k=>`<span><i style="--c:var(--${k})"></i>${MODS[k]}</span>`).join("")+`<span>Case encadrée : aujourd'hui · case colorée : examen</span>`;
+}
+function renderPrio(){$("prio").innerHTML=Object.keys(MODS).map(k=>{const i=st.prio.indexOf(k);return `<button type="button" style="--c:var(--${k})" aria-pressed="${i>=0}" data-p="${k}">${i>=0?(i+1)+". ":""}${L(k)}</button>`}).join("")}
+function tick(){
+  const t=new Date();const nd=studyDay();if(nd!==TODAY&&nd>=START){TODAY=nd;render();autoReplan()}
+  const up=st.ex.filter(e=>e.x.startsWith("Examen")).map(e=>{const d=pd(e.d);d.setHours(8,30,0,0);return{e,ms:d-t}}).filter(o=>o.ms>0).sort((a,b)=>a.ms-b.ms);
+  if(!up.length){$("cd").innerHTML=`<p class="lab">Examens terminés. Bravo.</p>`;$("cd").dataset.k="";return}
+  const e=up[0].e,ms=up[0].ms;const v=[Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60].map(pad);
+  const key=e.m+e.d;const cd=$("cd");
+  if(cd.dataset.k!==key){cd.dataset.k=key;cd.style.setProperty("--c",`var(--${e.m})`);
+    cd.innerHTML=`<p class="lab">Prochain examen : <b>${esc(e.x.replace("Examen ",""))}</b>, ${fmtD(e.d).toLowerCase()} à 8h30</p><div class="units">${["jours","heures","minutes","secondes"].map((u,i)=>`<div class="u"><b data-u="${i}"></b><span>${u}</span></div>`).join("")}</div>`}
+  cd.querySelectorAll("[data-u]").forEach(b=>{const nv=v[+b.dataset.u];if(b.textContent!==nv){b.textContent=nv;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}});
+}
+let notice="";
+function autoReplan(){const n=replan();if(n){notice=`${n} tâche${n>1?"s":""} non faite${n>1?"s":""} reportée${n>1?"s":""} automatiquement.`;renderDay()}}
+function modOpts(v){return Object.keys(MODS).map(k=>`<option value="${k}"${k===v?" selected":""}>${MODS[k]}</option>`).join("")}
+function formHTML(t,isNew){
+  return `<form class="f ed" id="tf"><div class="full"><label for="fx">Tâche</label><input id="fx" required value="${esc(t.x)}" placeholder="Ex. exercices de TD sur les arbres"></div>
+<div><label for="fm">Module</label><select id="fm">${modOpts(t.m)}</select></div>
+<div><label for="fd">Date</label><input id="fd" type="date" value="${esc(t.d)}" min="${START}" max="2027-01-31"></div>
+<div><label for="ft">Heure</label><input id="ft" type="time" value="${esc(t.t)}"></div>
+<div><label for="fn">Durée (min)</label><input id="fn" type="number" min="15" step="15" value="${esc(t.n)}"></div>
+<div class="full row" style="margin:0"><button class="pri" type="submit">${isNew?"Ajouter":"Enregistrer"}</button><button type="button" id="fcancel">Fermer</button>${isNew?"":`<button type="button" id="fdel">Supprimer</button>`}</div></form>`;
+}
+let lastSel="";
+function renderDay(){
+  if(lastSel!==sel){lastSel=sel;const L1=$("list");L1.classList.remove("swap");void L1.offsetWidth;L1.classList.add("swap")}
+  const ts=dayTasks(sel);const tot=used(sel),done=ts.filter(t=>t.done).reduce((a,t)=>a+Number(t.n),0);
+  $("dtitle").textContent=sel===TODAY?"Aujourd'hui, "+fmtD(sel).toLowerCase():fmtD(sel);
+  $("dsum").textContent=ts.length?`${dur(done)} faites sur ${dur(tot)} · temps libre estimé ${dur(cap(sel))}`:`Temps libre estimé ${dur(cap(sel))}`;
+  const exs=st.ex.filter(e=>e.d===sel).map(e=>`<li class="task"><span></span><span class="tm">Jour</span><span class="tt"><span class="tag" style="--c:var(--${esc(e.m)})">${esc(L(e.m))}</span>${esc(e.x)}</span></li>`).join("");
+  $("list").innerHTML=exs+(ts.length?ts.map(t=>editing===t.id?`<li>${formHTML(t,false)}</li>`:
+    `<li class="task${t.done?" done":""}"><input class="chk" type="checkbox" data-chk="${esc(t.id)}" aria-label="Fait : ${esc(t.x)}"${t.done?" checked":""}><span class="tm">${esc(t.t||"--")}<small>${dur(Number(t.n))}</small></span><span class="tt"><span class="tag" style="--c:var(--${esc(t.m)})">${esc(L(t.m))}</span>${esc(t.x)}</span><span class="ib"><button type="button" class="ghost" data-ed="${esc(t.id)}" aria-label="Modifier">Modifier</button><button type="button" class="ghost" data-mv="${esc(t.id)}" aria-label="Reporter au lendemain">+1 j</button></span></li>`).join(""):(exs?"":`<li class="empty">Rien de prévu ce jour. Ajoute une tâche ou profite d'une pause.</li>`));
+  $("formWrap").innerHTML=adding?formHTML({x:"",m:"SDA",d:sel,t:nextStart(sel,60)||"19:00",n:60},true):"";
+  const late=overdue();
+  $("alert").innerHTML=(notice?`<div class="alert"><span>${esc(notice)}</span><button type="button" id="undoN">Annuler le report</button></div>`:"")+(late.length?`<div class="alert"><span><b>${late.length} tâche${late.length>1?"s":""} en retard</b> (${dur(late.reduce((a,t)=>a+Number(t.n),0))}).</span><button type="button" class="pri" id="fixLate">Réajuster maintenant</button></div>`:"");
+}
+function renderProg(){
+  $("prog").innerHTML=Object.keys(MODS).map(k=>{const ts=st.tasks.filter(t=>t.m===k);const a=ts.reduce((s,t)=>s+Number(t.n),0),b=ts.filter(t=>t.done).reduce((s,t)=>s+Number(t.n),0);const p=a?Math.round(b/a*100):0;
+    return `<div class="prog" style="--c:var(--${k})"><b>${L(k)}</b><div class="bar" role="img" aria-label="${MODS[k]} ${p} %"><i style="width:${p}%"></i></div><span class="n">${p} %</span></div>`}).join("");
+}
+const PYC=[["Introduction to Python","Terminé"],["Intermediate Python","9 au 11 déc."],["Data Manipulation with pandas","13 au 19 déc."],["Joining Data with pandas","29 déc."],["Intro to Data Visualization with Seaborn","30 déc."],["Introduction to Statistics in Python","26 déc."],["Exploratory Data Analysis in Python","31 déc."]];
+function renderStatic(){
+  $("pyt").innerHTML=PYC.map(r=>`<tr><td>${r[0]}</td><td style="white-space:nowrap;text-align:right">${r[1]}</td></tr>`).join("");
+  $("slots").innerHTML=[1,2,3,4,5,6,0].map(w=>`<tr><td><b>${WDL[w]}</b></td><td>${COURS[w]}</td><td style="white-space:nowrap">${SLOTS[w].map(([a,b])=>a.replace(":","h")+" à "+b.replace(":","h")).join("<br>")}</td></tr>`).join("");
+}
+function render(){renderExams();renderCal();renderDay();renderProg();renderPrio()}
+
+/* persistence: this device + shared plan when available */
+let db=null,ref=null,ready=false,writing=false,again=false,ro=false;
+const setSync=s=>{$("sync").textContent=s};
+function save(){
+  try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}
+  if(!ref||!ready||ro)return;
+  if(writing){again=true;return}
+  writing=true;setSync("Enregistrement…");
+  ref.set({tasks:st.tasks,ex:st.ex,prio:st.prio,at:Date.now()}).then(()=>{setSync("Plan synchronisé")},()=>{ro=true;setSync("Lecture seule : modifications gardées sur cet appareil")}).finally(()=>{writing=false;if(again){again=false;save()}});
+}
+(async()=>{try{
+  if(!window.claude||!window.claude.use)return;
+  db=await window.claude.use("db");if(!db)return;
+  ref=db.doc("plan/state");
+  const tm=setTimeout(()=>setSync("Hors ligne : sauvegarde sur cet appareil"),10000);
+  ref.onSnapshot(s=>{
+    clearTimeout(tm);
+    if(s.exists){
+      if(writing||again)return;
+      const v=s.data();
+      if(v&&Array.isArray(v.tasks)){st={tasks:v.tasks.map(o=>({...o})),ex:Array.isArray(v.ex)?v.ex.map(o=>({...o})):EXSEED,prio:Array.isArray(v.prio)?v.prio.slice():["PY","SDA","TLC"]};try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}render()}
+      const first=!ready;ready=true;setSync("Plan synchronisé");if(first)autoReplan();
+    }else if(!(s.metadata&&s.metadata.fromCache)){ready=true;setSync("Plan prêt, sauvegardé à la première modification")}
+  },()=>{clearTimeout(tm);setSync("Sauvegarde sur cet appareil")});
+}catch(e){}})();
+
+/* questions */
+const Q={
+SDA:[["Complexité de la recherche dichotomique, et sa condition ?","O(log n). Le tableau doit être trié : on compare au milieu et on élimine la moitié à chaque étape."],
+["Comparer tri fusion et tri rapide.","Fusion : O(n log n) dans tous les cas, stable, mémoire O(n).\nRapide : O(n log n) en moyenne, O(n²) au pire (pivot mal choisi), en place, non stable."],
+["Inverser une liste simplement chaînée en O(n) temps et O(1) mémoire.","prec = NULL ; cour = tête\ntant que cour ≠ NULL : suiv = cour.suivant ; cour.suivant = prec ; prec = cour ; cour = suiv\ntête = prec"],
+["On insère 50, 30, 70, 20, 40, 60, 80 dans un ABR vide. Donner les parcours préfixe, infixe, postfixe.","Préfixe : 50 30 20 40 70 60 80\nInfixe : 20 30 40 50 60 70 80 (toujours trié pour un ABR)\nPostfixe : 20 40 30 60 80 70 50"],
+["Comment supprimer d'un ABR un nœud qui a deux fils ?","On le remplace par son successeur (minimum du sous-arbre droit) ou son prédécesseur (maximum du sous-arbre gauche), puis on supprime ce nœud-là, qui a au plus un fils."],
+["Insertion de 10, 20, 30 dans un AVL vide : que se passe-t-il ?","Après 30, le nœud 10 a un facteur d'équilibre de -2 (cas droite-droite). Une rotation simple à gauche donne la racine 20 avec 10 à gauche et 30 à droite."],
+["Tas binaire stocké dans un tableau (indice 0) : où sont les fils et le parent de i ? Coûts ?","Fils : 2i+1 et 2i+2. Parent : (i-1)/2 arrondi en bas. Insertion et extraction du min : O(log n). Construction d'un tas à partir d'un tableau : O(n)."],
+["BFS et DFS : quelle structure, quelle complexité, à quoi servent-ils ?","BFS utilise une file, DFS une pile (ou la récursivité). Les deux en O(V+E) avec listes d'adjacence. BFS donne les plus courts chemins en nombre d'arêtes ; DFS sert à la détection de cycles et au tri topologique."],
+["Conditions et complexité de Dijkstra ?","Poids positifs ou nuls obligatoires. Avec un tas binaire : O((V+E) log V)."],
+["Résoudre T(n) = 2T(n/2) + n.","Théorème maître, a = 2, b = 2, f(n) = n = n^(log_b a) : T(n) = Θ(n log n)."],
+["Table de hachage : comment gérer les collisions ?","Chaînage (une liste par case) ou adressage ouvert (sondage linéaire, quadratique, double hachage). Coût moyen O(1) si le facteur de charge α = n/m reste petit ; on redimensionne quand α dépasse un seuil."]],
+BDD:[["Différence entre clé candidate, clé primaire et clé étrangère ?","Candidate : ensemble minimal d'attributs qui identifie chaque tuple. Primaire : la candidate choisie. Étrangère : attribut(s) qui référencent la clé primaire d'une autre relation (intégrité référentielle)."],
+["Comment traduire une association N:M en relationnel ?","Par une nouvelle relation dont la clé primaire est composée des clés des deux entités (chacune clé étrangère), plus les attributs propres à l'association."],
+["Énoncer 1FN, 2FN, 3FN et BCNF.","1FN : attributs atomiques.\n2FN : 1FN et aucun attribut non clé ne dépend d'une partie seulement d'une clé.\n3FN : 2FN et pas de dépendance transitive d'un attribut non clé.\nBCNF : pour toute DF X → Y non triviale, X est une super-clé."],
+["R(A, B, C, D), clé (A, D), F = {A → B, B → C}. Forme normale ?","1FN seulement : A → B est une dépendance partielle (B dépend d'une partie de la clé), donc pas en 2FN. Décomposer en R1(A, B), R2(B, C), R3(A, D)."],
+["F = {A → B, B → C, CD → E}. Calculer {A, D}+.","{A, D} → avec A → B : ABD → avec B → C : ABCD → avec CD → E : ABCDE. Donc AD est une clé de R(A, B, C, D, E)."],
+["SQL : nom des étudiants dont la moyenne dépasse 12, triés par nom.","SELECT e.nom\nFROM Etudiant e JOIN Note n ON n.id_etud = e.id\nGROUP BY e.id, e.nom\nHAVING AVG(n.valeur) > 12\nORDER BY e.nom;"],
+["WHERE ou HAVING ?","WHERE filtre les lignes avant le regroupement ; HAVING filtre les groupes après GROUP BY et peut utiliser des agrégats (COUNT, AVG…)."],
+["INNER JOIN contre LEFT JOIN ?","INNER garde seulement les lignes qui ont une correspondance des deux côtés. LEFT garde toutes les lignes de la table de gauche, avec NULL quand il n'y a pas de correspondance."],
+["Quel opérateur d'algèbre relationnelle pour « étudiants inscrits à tous les modules » ?","La division : Inscription(id_etud, id_module) ÷ π id_module (Module)."],
+["Que signifie ACID ?","Atomicité (tout ou rien), Cohérence (contraintes respectées), Isolation (transactions concurrentes sans interférence), Durabilité (validé = conservé même après panne)."]],
+AO:[["Convertir 45 en binaire et en hexadécimal.","45 = 32 + 8 + 4 + 1 = 101101 en binaire = 0x2D."],
+["Représenter -13 en complément à 2 sur 8 bits.","13 = 00001101 ; on inverse : 11110010 ; on ajoute 1 : 11110011."],
+["Décrire le cycle d'instruction.","Recherche (fetch) de l'instruction à l'adresse du PC vers le registre d'instruction, décodage, exécution par l'UAL, accès mémoire éventuel, écriture du résultat ; le PC passe à l'instruction suivante."],
+["Cache : succès 90 %, accès cache 2 ns, mémoire 50 ns. Temps moyen d'accès ?","Tm = 2 + 0,1 × 50 = 7 ns (modèle où l'échec coûte l'accès cache plus la mémoire)."],
+["Qu'est-ce que la localité, et pourquoi le cache marche ?","Temporelle : une donnée utilisée sera réutilisée bientôt. Spatiale : ses voisines aussi. Le cache garde les blocs récents, donc la plupart des accès y trouvent la donnée."],
+["Processus contre thread ?","Un processus a son propre espace d'adressage. Les threads d'un même processus partagent mémoire et fichiers ouverts mais ont chacun leur pile et leurs registres : création et commutation plus légères."],
+["SJF non préemptif : P1 (arrivée 0, durée 8), P2 (1, 4), P3 (2, 2). Attente moyenne ?","Ordre P1 (0 à 8), P3 (8 à 10), P2 (10 à 14). Attentes : P1 = 0, P2 = 10 - 1 = 9, P3 = 8 - 2 = 6. Moyenne = 15 / 3 = 5."],
+["Pages de 4 Ko, adresse logique 10 000. Numéro de page et déplacement ?","4 Ko = 4096. 10 000 / 4096 = 2 reste 1808. Page 2, déplacement 1808."],
+["Les quatre conditions de l'interblocage (Coffman) ?","Exclusion mutuelle, détention et attente, pas de réquisition (non-préemption), attente circulaire. Il suffit d'en casser une pour l'éviter."],
+["Rôle des opérations P et V sur un sémaphore ?","P (wait) décrémente et bloque si la valeur devient négative ; V (signal) incrémente et réveille un processus en attente. Initialisé à 1, il sert de verrou d'exclusion mutuelle."]],
+STA:[["Série 2, 4, 4, 5, 7, 8 : moyenne, médiane, variance, écart-type.","Moyenne = 30 / 6 = 5. Médiane = (4 + 5) / 2 = 4,5. Variance = (9 + 1 + 1 + 0 + 4 + 9) / 6 = 4. Écart-type = 2."],
+["Définir Q1, Q3 et l'écart interquartile.","Q1 : 25 % des valeurs en dessous ; Q3 : 75 %. IQR = Q3 - Q1. Valeurs atypiques usuelles : hors de [Q1 - 1,5 IQR ; Q3 + 1,5 IQR]."],
+["Pourquoi divise-t-on par n - 1 pour estimer la variance ?","Parce que la moyenne est elle-même estimée sur l'échantillon : diviser par n sous-estime la variance. S² = Σ(xi - x̄)² / (n - 1) est sans biais."],
+["IC à 95 % de la moyenne : x̄ = 50, σ = 10 connu, n = 100.","x̄ ± 1,96 σ / √n = 50 ± 1,96 × 1 = [48,04 ; 51,96]."],
+["H0 : μ = 100, x̄ = 103, σ = 12, n = 36. Test bilatéral à 5 %.","z = (103 - 100) / (12 / 6) = 1,5. |z| < 1,96 donc on ne rejette pas H0."],
+["Erreur de type I et de type II ?","Type I (α) : rejeter H0 alors qu'elle est vraie. Type II (β) : ne pas rejeter H0 alors qu'elle est fausse. Puissance = 1 - β."],
+["X suit B(10 ; 0,3). Espérance et variance ?","E(X) = np = 3. V(X) = np(1 - p) = 2,1."],
+["Énoncer le théorème central limite.","Pour n grand, la moyenne d'un échantillon de variables indépendantes de même loi (moyenne μ, variance σ²) suit à peu près N(μ, σ² / n), quelle que soit la loi de départ."],
+["Test du khi-deux d'indépendance sur un tableau 3 × 4 : degrés de liberté ?","(3 - 1)(4 - 1) = 6."],
+["Que dit un coefficient de corrélation r = -0,9 ?","Une liaison linéaire forte et décroissante. Il ne prouve pas de causalité."]],
+PY:[["Liste ou dictionnaire : quand utiliser lequel ?","Liste : suite ordonnée accessible par position. Dictionnaire : association clé → valeur, accès par clé en temps moyen constant."],
+["df.loc ou df.iloc ?","loc sélectionne par étiquettes (noms d'index et de colonnes, borne de fin incluse). iloc sélectionne par positions entières (borne de fin exclue)."],
+["Filtrer les lignes où age > 30 et score ≥ 10.","df[(df['age'] > 30) & (df['score'] >= 10)]  (parenthèses obligatoires, & et pas and)"],
+["Salaire moyen par service ?","df.groupby('service')['salaire'].mean()"],
+["Différence entre merge how='inner' et how='left' ?","inner garde les clés présentes dans les deux tables ; left garde toutes les lignes de la table de gauche et met NaN quand il n'y a pas de correspondance."],
+["Repérer et traiter les valeurs manquantes.","df.isna().sum() pour compter ; df.dropna() pour supprimer ; df['col'].fillna(df['col'].median()) pour remplacer."],
+["Extraire le mois d'une colonne de dates en texte.","df['date'] = pd.to_datetime(df['date'])\ndf['mois'] = df['date'].dt.month"],
+["Proportion de chaque catégorie d'une colonne ?","df['col'].value_counts(normalize=True)"],
+["Quel graphique Seaborn pour comparer des distributions et voir les valeurs atypiques ?","sns.boxplot(data=df, x='groupe', y='valeur'). Pour une distribution seule : sns.histplot ; pour une relation : sns.scatterplot(hue=...)."],
+["Parcourir un dictionnaire avec clés et valeurs.","for cle, valeur in d.items():\n    print(cle, valeur)"]],
+TLC:[["Définir alphabet, mot, langage et ε.","Alphabet Σ : ensemble fini de symboles. Mot : suite finie de symboles. Langage : ensemble de mots sur Σ. ε : le mot vide, de longueur 0."],
+["AFD contre AFN ?","AFD : une seule transition par symbole depuis chaque état. AFN : plusieurs possibles et ε-transitions. Ils reconnaissent les mêmes langages ; la construction par sous-ensembles donne un AFD avec jusqu'à 2ⁿ états."],
+["Expression régulière d'un identificateur (lettre puis lettres, chiffres ou _) ?","[A-Za-z_][A-Za-z0-9_]*"],
+["Les phases d'un compilateur ?","Analyse lexicale, syntaxique, sémantique, génération de code intermédiaire, optimisation, génération de code cible. La table des symboles et la gestion des erreurs servent à toutes."],
+["Rôle de l'analyseur lexical ?","Lire les caractères, ignorer espaces et commentaires, regrouper les lexèmes en unités lexicales (tokens) transmises à l'analyseur syntaxique. Outils : Lex, Flex."],
+["Structure d'un fichier Flex (utile pour les TP) ?","Définitions\n%%\nRègles : motif   { action C }\n%%\nCode C (main, yywrap)"],
+["Quand une grammaire est-elle ambiguë ?","Quand un mot a deux arbres de dérivation différents. Exemple : E → E + E | E * E | id pour id + id * id."],
+["Éliminer la récursivité à gauche de A → Aα | β.","A → β A'\nA' → α A' | ε"],
+["E → T E', E' → + T E' | ε, T → id | ( E ). Calculer FIRST et FOLLOW.","FIRST(T) = FIRST(E) = { id, ( } ; FIRST(E') = { +, ε }.\nFOLLOW(E) = FOLLOW(E') = { $, ) } ; FOLLOW(T) = { +, $, ) }."],
+["Pourquoi {aⁿbⁿ | n ≥ 0} n'est-il pas régulier ?","Par le lemme de l'étoile : en pompant un bloc de a on casse l'égalité. Il est algébrique, reconnu par un automate à pile."]],
+COM:[["Structure d'un mail professionnel ?","Objet précis, formule d'appel, une phrase de contexte, la demande claire, les pièces jointes annoncées, une formule de politesse, une signature complète."],
+["Plan d'une lettre de motivation de stage ?","Vous (ce que l'entreprise fait et cherche), moi (compétences et expériences qui y répondent), nous (ce que le stage apportera des deux côtés, demande d'entretien)."],
+["Formal email in English: openings and closings?","Dear Sir or Madam … Yours faithfully (name unknown). Dear Ms Smith … Yours sincerely (name known). Less formal: Best regards."],
+["Construire un pitch de 30 secondes.","Qui je suis (filière, année), ce que je sais faire (deux compétences, un projet), ce que je cherche (stage, domaine, dates)."],
+["Qu'est-ce que l'écoute active ?","Reformuler, poser des questions ouvertes, laisser des silences, montrer l'attention (regard, posture), résumer avant de répondre."],
+["Introduce yourself for an internship interview.","Present (I'm a first-year student in…), past (I've worked on… projects in Python and databases), future (I'd like to apply these skills in…)."]]
+};
+let qm="SDA";
+function renderQ(){
+  $("qtabs").innerHTML=Object.keys(Q).map(k=>`<button type="button" style="--c:var(--${k})" aria-pressed="${k===qm}" data-q="${k}">${MODS[k]}</button>`).join("");
+  $("qs").innerHTML=Q[qm].map((q,i)=>`<details class="q" style="--c:var(--${qm})" id="q-${qm}-${i}"><summary>${esc(q[0])}</summary><div>${esc(q[1])}</div><div class="row"><button type="button" data-rev="${i}">À revoir : ajouter au plan</button></div></details>`).join("");
+}
+
+/* events */
+$("cal").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;sel=b.dataset.d;editing=null;adding=false;render();const j=$("jour");if(j&&j.scrollIntoView)j.scrollIntoView({behavior:"smooth",block:"start"})});
+$("prio").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const k=b.dataset.p;const i=st.prio.indexOf(k);if(i>=0)st.prio.splice(i,1);else st.prio.push(k);save();renderPrio()});
+$("exams").addEventListener("change",e=>{const m=e.target.dataset.ex;if(!m||!e.target.value)return;const x=st.ex.find(v=>v.m===m&&v.x.startsWith("Examen"));if(x){x.d=e.target.value;save();render()}});
+const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+function burst(x,y,cols,n){if(RM)return;for(let i=0;i<n;i++){const p=document.createElement("i");p.className="pt";const a=Math.random()*Math.PI*2,r=40+Math.random()*(n>20?160:50);p.style.cssText=`left:${x}px;top:${y}px;background:${cols[i%cols.length]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-(n>20?60:0)}px;--r:${Math.random()*360}deg`;document.body.appendChild(p);setTimeout(()=>p.remove(),1100)}}
+$("list").addEventListener("change",e=>{const id=e.target.dataset.chk;if(!id)return;const t=st.tasks.find(v=>v.id===id);if(!t)return;snap();t.done=e.target.checked;
+  if(t.done){const r=e.target.getBoundingClientRect();const c=getComputedStyle(document.documentElement).getPropertyValue("--"+t.m).trim()||"#e0452b";burst(r.left+r.width/2,r.top+r.height/2,[c,"#ffd23f",c],12);
+    if(dayTasks(t.d).every(o=>o.done))setTimeout(()=>{burst(innerWidth/2,innerHeight/2.4,["#e0452b","#1f6feb","#d99a00","#0b8a8a","#d63384","#7a4cc2"],60);notice="Journée terminée. Excellent travail !";renderDay()},250)}
+  save();render()});
+$("list").addEventListener("click",e=>{
+  const ed=e.target.closest("[data-ed]"),mv=e.target.closest("[data-mv]");
+  if(ed){editing=ed.dataset.ed;adding=false;renderDay();const f=$("fx");if(f)f.focus();return}
+  if(mv){const t=st.tasks.find(v=>v.id===mv.dataset.mv);if(!t)return;snap();const nd=addD(t.d,1);t.t=nextStart(nd,Number(t.n))||t.t;t.d=nd;save();render()}
+});
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="tf")return;e.preventDefault();
+  const v={x:$("fx").value.trim(),m:$("fm").value,d:$("fd").value||sel,t:$("ft").value,n:Math.max(15,Number($("fn").value)||60)};
+  if(!v.x)return;snap();
+  if(adding){st.tasks.push({id:"u"+Date.now().toString(36),dl:"",done:false,...v});adding=false}
+  else{const t=st.tasks.find(o=>o.id===editing);if(t)Object.assign(t,v);editing=null}
+  if(v.d>=START&&v.d<=END)sel=v.d;save();render();
+});
+document.addEventListener("click",e=>{
+  if(e.target.id==="fcancel"){editing=null;adding=false;renderDay()}
+  else if(e.target.id==="fdel"){snap();st.tasks=st.tasks.filter(t=>t.id!==editing);editing=null;save();render()}
+  else if(e.target.id==="fixLate"){replan()}
+  else if(e.target.id==="undoN"){notice="";undo()}
+});
+$("addBtn").addEventListener("click",()=>{adding=true;editing=null;renderDay();const f=$("fx");if(f)f.focus()});
+$("undoBtn").addEventListener("click",undo);
+$("endBtn").addEventListener("click",endDay);
+$("replanBtn").addEventListener("click",()=>{const n=replan();if(!n){setSync("Aucune tâche en retard")}});
+$("qtabs").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;qm=b.dataset.q;renderQ()});
+$("qs").addEventListener("click",e=>{const b=e.target.closest("[data-rev]");if(!b)return;const q=Q[qm][Number(b.dataset.rev)];
+  let d=TODAY;for(const x of DAYS){if(x>=TODAY&&used(x)+30<=cap(x)){d=x;break}}
+  snap();st.tasks.push({id:"q"+Date.now().toString(36),d,t:nextStart(d,30)||"21:30",n:30,m:qm,x:"Revoir : "+q[0],dl:"",done:false});save();render();b.textContent="Ajouté le "+pd(d).getDate()+" déc.";b.disabled=true});
+$("rnd").addEventListener("click",()=>{const ks=Object.keys(Q);qm=ks[Math.floor(Math.random()*ks.length)];renderQ();const i=Math.floor(Math.random()*Q[qm].length);const el=$("q-"+qm+"-"+i);if(el){el.scrollIntoView({block:"center"});el.querySelector("summary").focus()}});
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(renderCal,150)});
+
+renderStatic();renderQ();render();autoReplan();tick();setInterval(tick,1000);
+setTimeout(()=>$("cal").classList.remove("intro"),1600);
+}
+</script>
+</body>
+</html>
