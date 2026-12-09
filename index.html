@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plan de révisions décembre</title>
-<meta name="claude:search" content="Planning de révisions modifiable pour un étudiant jusqu'à fin décembre : un grand calendrier du mois avec les séances colorées par module, les jours d'examen en couleur, un compte à rebours, une liste du jour à cocher, et un report automatique des tâches non faites selon des modules prioritaires. Comprend aussi des questions d'entraînement par module avec réponses à dévoiler. Ressemble à un agenda d'étudiant ou un tableau de bord de révision.">
+<meta name="claude:search" content="Planning de révisions modifiable pour un étudiant jusqu'à fin décembre : un grand calendrier du mois avec les séances colorées par module, les jours d'examen en couleur, un compte à rebours, une liste du jour à cocher, et un report automatique des tâches non faites selon des modules prioritaires. Comprend aussi des questions d'entraînement par module avec réponses à dévoiler. Présenté comme un pipeline de données : graphe animé des modules vers les examens, indicateurs, statuts des tâches et journal d'exécution, façon tableau d'orchestration.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday study tool, calm and dense, a student's working agenda
    IDEA a printed exam-season wall planner: one strip of days, coloured blocks per subject, exam flags
@@ -187,6 +187,54 @@ nav{backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--
 @keyframes glow{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent)}}
 }
 @media(max-width:600px){.u{min-width:0;flex:1;padding:8px 4px}.units{gap:6px}.cell.today::before{display:none}}
+/* data-engineering layer */
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hero{background:#0b0f17}
+.aur{display:none}
+.gridbg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 30%,transparent 80%)}
+.hero .top{align-items:end}
+.hero .cd{margin-top:0}
+.dagfig{min-height:330px;margin-top:22px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.025)}
+#dag text{font:600 14px "JetBrains Mono",ui-monospace,monospace;fill:#eef1f8;paint-order:stroke;stroke:#0b0f17;stroke-width:4px}
+#dag text .dim,#dag .dim{fill:#9aa3b8;font-weight:400;font-size:12px}
+#dag .node rect:first-child{fill:#121826;stroke-width:1.5}
+#dag .core rect{fill:#141c2e;stroke:url(#cg);stroke-width:2}
+#dag .edge{fill:none;stroke:var(--c);stroke-opacity:.28;stroke-width:1.6}
+#dag .pk{filter:none}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,2fr);gap:10px;margin-top:14px}
+.kpi{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.04)}
+.kpi span{display:block;font-size:13px;color:#a9b0c3}
+.kpi b{font:700 30px/1.1 Outfit,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi b small{font:500 14px Inter,sans-serif;color:#a9b0c3}
+.kpi.bad b{color:#ff7b6b}
+.thru .cols{display:flex;align-items:flex-end;gap:2px;height:44px;margin-top:6px}
+.thru i{flex:1;position:relative;height:100%}
+.thru em,.thru u{position:absolute;left:0;right:0;bottom:0;border-radius:2px 2px 0 0}
+.thru em{background:rgba(255,255,255,.14)}
+.thru u{background:linear-gradient(#58a6ff,#1f6feb)}
+.thru i.now em{background:rgba(255,255,255,.32)}
+.hero .exams{margin-top:10px}
+.mono,.st,.console{font-family:"JetBrains Mono",ui-monospace,monospace}
+.st{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:1px;border:1px solid currentColor;white-space:nowrap}
+.st.ok{color:#1a7f37}.st.fail{color:#cf222e}.st.run{color:#0969da}.st.queue{color:var(--mut)}.st.re{color:#9a6700}
+:root[data-theme=dark] .st.ok{color:#3fb950}
+.cell::after{content:"";position:absolute;left:8px;right:8px;top:0;height:3px;border-radius:0 0 3px 3px;background:transparent}
+.cell.r-ok::after{background:#2da44e}.cell.r-part::after{background:#d4a72c}.cell.r-fail::after{background:#cf222e}.cell.r-q::after{background:color-mix(in srgb,var(--ink) 18%,transparent)}.cell.r-run::after{background:#1f6feb}
+.console{border-radius:14px;overflow:hidden;background:#0b0f17;color:#d6dbe6;border:1px solid #1e2533}
+.cbar{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#121826;font-size:13px;color:#9aa3b8}
+.dots3{display:flex;gap:6px}.dots3 i{width:10px;height:10px;border-radius:50%;background:#30363d}.dots3 i:nth-child(1){background:#e0452b}.dots3 i:nth-child(2){background:#d99a00}.dots3 i:nth-child(3){background:#2da44e}
+#log{margin:0;padding:12px 14px;height:180px;overflow:auto;font-size:13px;line-height:1.6;white-space:pre-wrap}
+#log .lt{color:#6e7891}#log .lv{font-weight:600}#log .OK{color:#3fb950}#log .INFO{color:#58a6ff}#log .WARN{color:#d4a72c}
+@media(prefers-reduced-motion:no-preference){
+.cell.r-run::after{animation:scan 1.6s ease-in-out infinite}
+@keyframes scan{50%{opacity:.35}}
+.st.run{animation:glow 2s ease-in-out infinite;--c:#0969da}
+#dag .core rect{animation:breathe 3s ease-in-out infinite}
+@keyframes breathe{50%{stroke-width:3.5}}
+.dagfig,.kpi{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}.dagfig{animation-delay:.2s}.kpi{animation-delay:.35s}
+}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .thru{grid-column:1/-1}}
+@media(max-width:560px){.dagfig{min-height:300px}#dag text{font-size:12px}.kpi b{font-size:24px}}
 </style>
 </head>
 <body>
@@ -196,16 +244,18 @@ nav{backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--
 </nav>
 
 <section class="hero band" id="plan">
-<div class="aur" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="gridbg" aria-hidden="true"></div>
 <div class="wrap" style="position:relative">
 <div class="top">
 <div>
-<h1>Plan de révisions jusqu'au 31 décembre</h1>
-<p class="sub">Filière ID-1, semestre 1. Clique sur un jour pour voir ses tâches et coche ce que tu fais. Ce qui n'est pas fait se reporte tout seul, en donnant la priorité à Python, au C et à TLC.</p>
+<h1>Pipeline de révisions de décembre</h1>
+<p class="sub">Chaque module envoie ses tâches au planificateur, qui les fait passer jusqu'à l'examen. Coche une tâche pour la valider. Une tâche non faite est relancée le lendemain, en priorité Python, C et TLC.</p>
+</div>
 <div class="cd" id="cd"></div>
 </div>
+<div class="fig dagfig"><svg id="dag" role="img" aria-label="Graphe du pipeline : chaque module alimente le planificateur, qui mène aux examens. Les points qui circulent sont les tâches restantes."></svg></div>
+<div class="kpis" id="kpis"></div>
 <div class="exams" id="exams"></div>
-</div>
 </div>
 </section>
 <section class="band calsec">
@@ -249,6 +299,10 @@ nav{backdrop-filter:saturate(1.4) blur(10px);background:color-mix(in srgb,var(--
 </div>
 </aside>
 </div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap"><div class="console"><div class="cbar"><span class="dots3"><i></i><i></i><i></i></span>Journal d'exécution</div><pre id="log" aria-live="polite"></pre></div></div>
 </section>
 
 <section class="band alt" id="questions">
@@ -422,23 +476,24 @@ function replan(list,from){
       if(d<from||d>lim)continue;
       if(used(d)+Number(t.n)>cap(d))continue;
       const at=nextStart(d,Number(t.n));if(!at)continue;
-      t.d=d;t.t=at;placed=true;break;
+      t.d=d;t.t=at;t.r=(t.r||0)+1;placed=true;break;
     }
     if(!placed){
       let best=from;
       if(lim>=from){let bu=1e9;for(const d of DAYS){if(d<from||d>lim)continue;const u=used(d)/cap(d);if(u<bu){bu=u;best=d}}}
       else if(!t.x.startsWith("Urgent"))t.x="Urgent : "+t.x;
       const end=dayTasks(best).reduce((a,o)=>Math.max(a,toM(o.t)+Number(o.n)),0);
-      t.d=best;t.t=nextStart(best,Number(t.n))||toT(Math.min(Math.max(end,toM("19:00")),23*60));
+      t.r=(t.r||0)+1;t.d=best;t.t=nextStart(best,Number(t.n))||toT(Math.min(Math.max(end,toM("19:00")),23*60));
     }
   }
+  log("WARN",`replanification : ${late.length} tâche${late.length>1?"s":""} relancée${late.length>1?"s":""} (priorité ${st.prio.map(L).join(" > ")||"aucune"})`);
   save();render();return late.length;
 }
 function endDay(){
   const left=st.tasks.filter(t=>t.d===sel&&!t.done);
   if(!left.length){notice="Tout est fait pour ce jour, bravo.";renderDay();return}
   const from=addD(sel,1)>END?sel:addD(sel,1);
-  replan(left,from);
+  log("INFO",`fin de journée : ${left.length} tâche${left.length>1?"s":""} non terminée${left.length>1?"s":""}`);replan(left,from);
   notice=`${left.length} tâche${left.length>1?"s":""} non terminée${left.length>1?"s":""} envoyée${left.length>1?"s":""} à partir du ${pd(from).getDate()} décembre, selon tes priorités.`;renderDay();
 }
 function snap(){hist.push(JSON.stringify(st.tasks));if(hist.length>30)hist.shift();$("undoBtn").disabled=false}
@@ -449,13 +504,60 @@ function renderExams(){
     return `<div class="ex" style="--c:var(--${e.m})"><b>${n>0?"J-"+n:n===0?"Jour J":"Passé"}</b><span>${esc(e.x)}</span><input type="date" aria-label="Date ${esc(e.x)}" data-ex="${esc(e.m)}" value="${esc(e.d)}" min="${START}" max="2027-02-28"></div>`}).join("")+
     `<div class="ex" style="--c:var(--SDA)"><b>Priorité</b><span>C, date d'examen à confirmer</span></div>`;
 }
+/* ---- data-engineering layer ---- */
+const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+const LOG=[];
+function log(lv,msg){const t=new Date();LOG.push(`<span class="lt">${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}</span> <span class="lv ${lv}">${lv}</span> ${esc(msg)}`);if(LOG.length>60)LOG.shift();const el=$("log");if(el){el.innerHTML=LOG.join("\n");el.scrollTop=el.scrollHeight}}
+const nowMin=()=>{const t=new Date();let m=t.getHours()*60+t.getMinutes();if(t.getHours()<5)m+=1440;return m};
+function status(t){if(t.done)return["ok","Réussi"];if(t.d<TODAY)return["fail","En retard"];if(t.d===TODAY){const n=nowMin(),a=toM(t.t);if(n>=a&&n<a+Number(t.n))return["run","En cours"]}return["queue","En file"]}
+const modStats=k=>{const ts=st.tasks.filter(t=>t.m===k);const a=ts.reduce((s,t)=>s+Number(t.n),0),b=ts.filter(t=>t.done).reduce((s,t)=>s+Number(t.n),0);return{n:ts.length,left:ts.filter(t=>!t.done).length,a,b,p:a?b/a:0}};
+function drawDag(){
+  const s=$("dag");if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const narrow=W<560;const mods=Object.keys(MODS);
+  const nw=narrow?58:215,sw=narrow?88:160,nh=narrow?26:34,px=4;
+  const sinks=[...st.ex.filter(e=>e.x.startsWith("Examen")).map(e=>({k:e.m,lab:L(e.m),d:e.d})),{k:"END",lab:"Fin du mois",d:END}];
+  const ly=i=>14+i*((H-28-nh)/(mods.length-1));
+  const sy=i=>H/2-((sinks.length-1)*(nh+18))/2+i*(nh+18);
+  const cw=narrow?92:240,ch=narrow?44:56,cx=narrow?W/2:(px+nw+(W-px-sw))/2,cy=H/2;
+  const xL=px+nw,xR=W-px-sw;
+  const sinkOf=k=>{const i=sinks.findIndex(o=>o.k===k);return i<0?sinks.length-1:i};
+  const curve=(x1,y1,x2,y2)=>{const m=(x1+x2)/2;return`M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`};
+  let g="",pk="";
+  mods.forEach((k,i)=>{const y=ly(i)+nh/2,si=sinkOf(k),y2=sy(si)+nh/2;const ms=modStats(k);
+    const p1=curve(xL,y,cx-cw/2,cy),p2=curve(cx+cw/2,cy,xR,y2);
+    g+=`<path d="${p1}" class="edge" style="--c:var(--${k})"/><path d="${p2}" class="edge" style="--c:var(--${k})"/>`;
+    if(!RM){const nP=Math.min(4,Math.max(1,Math.ceil(ms.left/5)));const full=`${p1} L${cx+cw/2},${cy} ${p2.replace("M","L")}`;const dur=(5.5-ms.p*2.5).toFixed(2);
+      for(let j=0;j<nP;j++)pk+=`<circle r="${narrow?2.6:3.4}" class="pk" style="fill:var(--${k})"><animateMotion dur="${dur}s" begin="-${(j*dur/nP+i*.37).toFixed(2)}s" repeatCount="indefinite" path="${full}"/></circle>`}
+  });
+  mods.forEach((k,i)=>{const y=ly(i);const ms=modStats(k);
+    g+=`<g class="node"><rect x="${px}" y="${y}" width="${nw}" height="${nh}" rx="8" style="stroke:var(--${k})"/><rect x="${px}" y="${y+nh-4}" width="${(nw*ms.p).toFixed(1)}" height="4" rx="2" style="fill:var(--${k})"/><text x="${px+10}" y="${y+nh/2+5}">${esc(L(k))}${narrow?"":`<tspan class="dim"> ${Math.round(ms.p*100)} % · ${ms.left} en file</tspan>`}</text></g>`});
+  const late=overdue().length,todayN=dayTasks(TODAY).filter(t=>!t.done).length;
+  g+=`<g class="node core"><rect x="${cx-cw/2}" y="${cy-ch/2}" width="${cw}" height="${ch}" rx="12"/><text x="${cx}" y="${cy-(narrow?2:4)}" text-anchor="middle">Planificateur</text><text x="${cx}" y="${cy+(narrow?13:16)}" text-anchor="middle" class="dim">${narrow?todayN+" auj.":`${todayN} aujourd'hui · ${late} en retard`}</text></g>`;
+  sinks.forEach((o,i)=>{const y=sy(i);const n=daysTo(o.d);const c=o.k==="END"?"var(--mut)":`var(--${o.k})`;
+    g+=`<g class="node sink"><rect x="${xR}" y="${y}" width="${sw}" height="${nh}" rx="8" style="stroke:${c}"/><text x="${xR+(narrow?6:10)}" y="${y+nh/2+5}">${esc(narrow?(o.k==="END"?"31/12":L(o.k)):o.lab)}<tspan class="dim"> ${n>0?"J-"+n:n===0?"J":"✓"}</tspan></text></g>`});
+  s.innerHTML=`<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#1f6feb"/><stop offset="1" stop-color="#d63384"/></linearGradient></defs>${g}${pk}`;
+}
+const dagRO=window.ResizeObserver?new ResizeObserver(()=>drawDag()):null;
+function renderKpis(){
+  const all=st.tasks,done=all.filter(t=>t.done);const h=a=>a.reduce((s,t)=>s+Number(t.n),0)/60;
+  const late=overdue().length;const re=all.filter(t=>t.r).length;
+  const td=dayTasks(TODAY);const tdp=td.length?Math.round(td.filter(t=>t.done).length/td.length*100):0;
+  const days=DAYS.map(d=>{const ts=dayTasks(d);return{d,a:ts.reduce((s,t)=>s+Number(t.n),0),b:ts.filter(t=>t.done).reduce((s,t)=>s+Number(t.n),0)}});
+  const mx=Math.max(60,...days.map(o=>o.a));
+  $("kpis").innerHTML=`<div class="kpi"><span>Tâches réussies</span><b>${done.length}<small>/${all.length}</small></b></div>
+<div class="kpi"><span>Heures traitées</span><b>${h(done).toFixed(1)}<small> h / ${Math.round(h(all))} h</small></b></div>
+<div class="kpi"><span>Aujourd'hui</span><b>${tdp}<small> %</small></b></div>
+<div class="kpi${late?" bad":""}"><span>En retard · reportées</span><b>${late}<small> · ${re}</small></b></div>
+<div class="kpi thru"><span>Débit par jour (prévu / fait)</span><div class="cols">${days.map(o=>`<i title="${pd(o.d).getDate()} déc. : ${dur(o.b)} sur ${dur(o.a)}" class="${o.d===TODAY?"now":""}"><em style="height:${(o.a/mx*100).toFixed(1)}%"></em><u style="height:${(o.b/mx*100).toFixed(1)}%"></u></i>`).join("")}</div></div>`;
+}
 function renderCal(){
   const first=pd(Y+"-12-01");const lead=(first.getDay()+6)%7;const start=addD(Y+"-12-01",-lead);
   let h=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(x=>`<div class="wh">${x}</div>`).join("");
   for(let i=0;i<42;i++){const d=addD(start,i);const dt=pd(d);if(i%7===0&&d>END)break;
     const inR=d>=START&&d<=END;const ex=st.ex.filter(e=>e.d===d);const ts=dayTasks(d);const dn=ts.filter(t=>t.done).length;
     const main=ex.find(e=>e.x.startsWith("Examen"))||ex[0];
-    const cls="cell"+(inR?"":" off")+(d<TODAY&&inR?" past":"")+(d===TODAY?" today":"")+(d===sel?" sel":"")+(main?" exam":"");
+    const runc=!inR||!ts.length?"":d===TODAY?" r-run":dn===ts.length?" r-ok":d<TODAY?" r-fail":dn?" r-part":" r-q";
+    const cls="cell"+runc+(inR?"":" off")+(d<TODAY&&inR?" past":"")+(d===TODAY?" today":"")+(d===sel?" sel":"")+(main?" exam":"");
     const chips=ts.slice(0,3).map(t=>`<span class="ch${t.done?" done":""}" style="--c:var(--${esc(t.m)})">${esc(L(t.m))} · ${esc(t.x)}</span>`).join("")+(ts.length>3?`<span class="ch" style="--c:var(--line)">+${ts.length-3} autres</span>`:"");
     const dots=`<span class="dots">${ts.map(t=>`<i style="--c:var(--${esc(t.m)})${t.done?"":";opacity:.4"}"></i>`).join("")}</span>`;
     h+=`<button type="button" class="${cls}" style="--i:${i}${main?`;--c:var(--${esc(main.m)})`:""}"${inR?` data-d="${d}"`:" disabled"} aria-label="${fmtD(d)}, ${ts.length} tâches${main?", "+esc(main.x):""}"><span class="n"><b>${dt.getDate()}</b>${ts.length?`<small>${dn}/${ts.length} faites</small>`:""}</span>${ex.map(e=>`<span class="eb" style="--c:var(--${esc(e.m)})">${esc(e.x)}</span>`).join("")}${inR?chips+dots:""}</button>`;
@@ -493,7 +595,7 @@ function renderDay(){
   $("dsum").textContent=ts.length?`${dur(done)} faites sur ${dur(tot)} · temps libre estimé ${dur(cap(sel))}`:`Temps libre estimé ${dur(cap(sel))}`;
   const exs=st.ex.filter(e=>e.d===sel).map(e=>`<li class="task"><span></span><span class="tm">Jour</span><span class="tt"><span class="tag" style="--c:var(--${esc(e.m)})">${esc(L(e.m))}</span>${esc(e.x)}</span></li>`).join("");
   $("list").innerHTML=exs+(ts.length?ts.map(t=>editing===t.id?`<li>${formHTML(t,false)}</li>`:
-    `<li class="task${t.done?" done":""}"><input class="chk" type="checkbox" data-chk="${esc(t.id)}" aria-label="Fait : ${esc(t.x)}"${t.done?" checked":""}><span class="tm">${esc(t.t||"--")}<small>${dur(Number(t.n))}</small></span><span class="tt"><span class="tag" style="--c:var(--${esc(t.m)})">${esc(L(t.m))}</span>${esc(t.x)}</span><span class="ib"><button type="button" class="ghost" data-ed="${esc(t.id)}" aria-label="Modifier">Modifier</button><button type="button" class="ghost" data-mv="${esc(t.id)}" aria-label="Reporter au lendemain">+1 j</button></span></li>`).join(""):(exs?"":`<li class="empty">Rien de prévu ce jour. Ajoute une tâche ou profite d'une pause.</li>`));
+    `<li class="task${t.done?" done":""}"><input class="chk" type="checkbox" data-chk="${esc(t.id)}" aria-label="Fait : ${esc(t.x)}"${t.done?" checked":""}><span class="tm">${esc(t.t||"--")}<small>${dur(Number(t.n))}</small></span><span class="tt"><span class="tag" style="--c:var(--${esc(t.m)})">${esc(L(t.m))}</span>${esc(t.x)}<span class="st ${status(t)[0]}">${status(t)[1]}</span>${t.r?`<span class="st re">Reportée ×${t.r}</span>`:""}</span><span class="ib"><button type="button" class="ghost" data-ed="${esc(t.id)}" aria-label="Modifier">Modifier</button><button type="button" class="ghost" data-mv="${esc(t.id)}" aria-label="Reporter au lendemain">+1 j</button></span></li>`).join(""):(exs?"":`<li class="empty">Rien de prévu ce jour. Ajoute une tâche ou profite d'une pause.</li>`));
   $("formWrap").innerHTML=adding?formHTML({x:"",m:"SDA",d:sel,t:nextStart(sel,60)||"19:00",n:60},true):"";
   const late=overdue();
   $("alert").innerHTML=(notice?`<div class="alert"><span>${esc(notice)}</span><button type="button" id="undoN">Annuler le report</button></div>`:"")+(late.length?`<div class="alert"><span><b>${late.length} tâche${late.length>1?"s":""} en retard</b> (${dur(late.reduce((a,t)=>a+Number(t.n),0))}).</span><button type="button" class="pri" id="fixLate">Réajuster maintenant</button></div>`:"");
@@ -507,7 +609,7 @@ function renderStatic(){
   $("pyt").innerHTML=PYC.map(r=>`<tr><td>${r[0]}</td><td style="white-space:nowrap;text-align:right">${r[1]}</td></tr>`).join("");
   $("slots").innerHTML=[1,2,3,4,5,6,0].map(w=>`<tr><td><b>${WDL[w]}</b></td><td>${COURS[w]}</td><td style="white-space:nowrap">${SLOTS[w].map(([a,b])=>a.replace(":","h")+" à "+b.replace(":","h")).join("<br>")}</td></tr>`).join("");
 }
-function render(){renderExams();renderCal();renderDay();renderProg();renderPrio()}
+function render(){renderExams();renderCal();renderDay();renderProg();renderPrio();renderKpis();drawDag()}
 
 /* persistence: this device + shared plan when available */
 let db=null,ref=null,ready=false,writing=false,again=false,ro=false;
@@ -530,7 +632,7 @@ function save(){
       if(writing||again)return;
       const v=s.data();
       if(v&&Array.isArray(v.tasks)){st={tasks:v.tasks.map(o=>({...o})),ex:Array.isArray(v.ex)?v.ex.map(o=>({...o})):EXSEED,prio:Array.isArray(v.prio)?v.prio.slice():["PY","SDA","TLC"]};try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}render()}
-      const first=!ready;ready=true;setSync("Plan synchronisé");if(first)autoReplan();
+      const first=!ready;ready=true;setSync("Plan synchronisé");if(first){log("OK","synchronisation en ligne établie");autoReplan()}
     }else if(!(s.metadata&&s.metadata.fromCache)){ready=true;setSync("Plan prêt, sauvegardé à la première modification")}
   },()=>{clearTimeout(tm);setSync("Sauvegarde sur cet appareil")});
 }catch(e){}})();
@@ -615,9 +717,9 @@ function renderQ(){
 $("cal").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;sel=b.dataset.d;editing=null;adding=false;render();const j=$("jour");if(j&&j.scrollIntoView)j.scrollIntoView({behavior:"smooth",block:"start"})});
 $("prio").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const k=b.dataset.p;const i=st.prio.indexOf(k);if(i>=0)st.prio.splice(i,1);else st.prio.push(k);save();renderPrio()});
 $("exams").addEventListener("change",e=>{const m=e.target.dataset.ex;if(!m||!e.target.value)return;const x=st.ex.find(v=>v.m===m&&v.x.startsWith("Examen"));if(x){x.d=e.target.value;save();render()}});
-const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+
 function burst(x,y,cols,n){if(RM)return;for(let i=0;i<n;i++){const p=document.createElement("i");p.className="pt";const a=Math.random()*Math.PI*2,r=40+Math.random()*(n>20?160:50);p.style.cssText=`left:${x}px;top:${y}px;background:${cols[i%cols.length]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-(n>20?60:0)}px;--r:${Math.random()*360}deg`;document.body.appendChild(p);setTimeout(()=>p.remove(),1100)}}
-$("list").addEventListener("change",e=>{const id=e.target.dataset.chk;if(!id)return;const t=st.tasks.find(v=>v.id===id);if(!t)return;snap();t.done=e.target.checked;
+$("list").addEventListener("change",e=>{const id=e.target.dataset.chk;if(!id)return;const t=st.tasks.find(v=>v.id===id);if(!t)return;snap();t.done=e.target.checked;log(t.done?"OK":"INFO",`${L(t.m)} · ${t.x} : ${t.done?"réussie":"remise en file"}`);
   if(t.done){const r=e.target.getBoundingClientRect();const c=getComputedStyle(document.documentElement).getPropertyValue("--"+t.m).trim()||"#e0452b";burst(r.left+r.width/2,r.top+r.height/2,[c,"#ffd23f",c],12);
     if(dayTasks(t.d).every(o=>o.done))setTimeout(()=>{burst(innerWidth/2,innerHeight/2.4,["#e0452b","#1f6feb","#d99a00","#0b8a8a","#d63384","#7a4cc2"],60);notice="Journée terminée. Excellent travail !";renderDay()},250)}
   save();render()});
@@ -651,7 +753,11 @@ $("qs").addEventListener("click",e=>{const b=e.target.closest("[data-rev]");if(!
 $("rnd").addEventListener("click",()=>{const ks=Object.keys(Q);qm=ks[Math.floor(Math.random()*ks.length)];renderQ();const i=Math.floor(Math.random()*Q[qm].length);const el=$("q-"+qm+"-"+i);if(el){el.scrollIntoView({block:"center"});el.querySelector("summary").focus()}});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(renderCal,150)});
 
-renderStatic();renderQ();render();autoReplan();tick();setInterval(tick,1000);
+renderStatic();renderQ();
+log("INFO",`pipeline chargé : ${st.tasks.length} tâches sur ${DAYS.length} jours, ${st.tasks.filter(t=>t.done).length} réussies`);
+log("INFO",`créneaux : seulement les cours en bleu, journée coupée à 5h`);
+render();if(dagRO)dagRO.observe($("dag"));autoReplan();tick();setInterval(tick,1000);
+setInterval(()=>{if(document.hidden)return;renderKpis()},60000);
 setTimeout(()=>$("cal").classList.remove("intro"),1600);
 }
 </script>
