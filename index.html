@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plan de révisions décembre</title>
-<meta name="claude:search" content="Planning de révisions modifiable pour un étudiant jusqu'à fin décembre : un grand calendrier du mois avec les séances colorées par module, les jours d'examen en couleur, un compte à rebours, une liste du jour à cocher, et un report automatique des tâches non faites selon des modules prioritaires. Comprend aussi des questions d'entraînement par module avec réponses à dévoiler. Présenté comme un pipeline de données : graphe animé des modules vers les examens, indicateurs, statuts des tâches et journal d'exécution, façon tableau d'orchestration. Accueil sombre avec une sphère de points qui s'allument à chaque séance validée, un minuteur de session focus, une série de jours et des niveaux pour encourager à réviser.">
+<meta name="claude:search" content="Planning de révisions modifiable pour un étudiant jusqu'à fin décembre : un grand calendrier du mois avec les séances colorées par module, les jours d'examen en couleur, un compte à rebours, une liste du jour à cocher, et un report automatique des tâches non faites selon des modules prioritaires. Comprend aussi des questions d'entraînement par module avec réponses à dévoiler. Présenté comme un pipeline de données : graphe animé des modules vers les examens, indicateurs, statuts des tâches et journal d'exécution, façon tableau d'orchestration. Grand ruban rouge et noir qui serpente à travers les sections rouges, blanches et noires, dessiné par un crayon au défilement, avec une typographie géante, un minuteur de session focus, une série de jours et des niveaux pour encourager à réviser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=Outfit:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Caveat:wght@600;700&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=Outfit:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday study tool, calm and dense, a student's working agenda
    IDEA a printed exam-season wall planner: one strip of days, coloured blocks per subject, exam flags
@@ -372,24 +372,82 @@ html.js-rv .cal.rv.in{transform:none}
 
 #flow>section{padding-top:clamp(44px,5vw,72px)!important;padding-bottom:clamp(44px,5vw,72px)!important}
 @media(max-width:600px){.sn-body{stroke-width:7}.sn-track{stroke-width:3}}
+/* ===== SLICK-STYLE THEME ===== */
+:root{--R:#e8291c;--K:#0d0d0d;--Wt:#f5f3ef}
+body{background:var(--K);transition:none}
+nav{background:rgba(245,243,239,.9);border-bottom:1px solid rgba(0,0,0,.08)}
+nav a{color:#0d0d0d}
+#flow{position:relative}
+#flow>section{position:relative;padding:clamp(56px,7vw,110px) max(5vw,16px)!important;overflow:visible}
+#snake{position:absolute;left:0;top:0;width:100%;z-index:1;pointer-events:none;overflow:visible}
+.rb{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rb-r{stroke:var(--R)}.rb-k{stroke:#a8140b}
+#flow .wrap{position:static}
+#flow .wrap>*:not(.sec-h):not(.mega){position:relative;z-index:2}
+.sec-h>.scr{position:relative;z-index:2}
+#flow>section.s-red,.s-red{background:var(--R);--ink:#0d0d0d;--mut:rgba(13,13,13,.75);--line:rgba(13,13,13,.22);--bg:var(--R);--soft:rgba(255,255,255,.18);color:var(--ink)}
+#flow>section.s-black,.s-black{background:var(--K);--ink:#f5f3ef;--mut:#a9a9a9;--line:#2c2c2c;--bg:var(--K);--soft:#1b1b1b;color:var(--ink)}
+#flow>section.s-white,.s-white{background:var(--Wt);--ink:#0d0d0d;--mut:#5d5d5d;--line:#dcd8d0;--bg:var(--Wt);--soft:#ebe7df;color:var(--ink)}
+.panel,.list,.cell,.kpi,.ex,.u,.dagfig,details.q,.ed{--ink:#0d0d0d;--mut:#5f646d;--line:#e5e2db;--bg:#fff;--soft:#f3f1ec;color:var(--ink);background:#fff!important}
+.cell.off{background:rgba(255,255,255,.45)!important}
+.cell.exam{background:color-mix(in srgb,var(--c) 14%,#fff)!important}
+.list{border-radius:16px;padding:4px 14px}
+.s-black .alert{color:var(--ink)}
+.sec-h{display:flex;align-items:flex-end;flex-wrap:wrap;gap:4px 18px;margin:0 0 22px}
+.num{font:900 clamp(96px,17vw,240px)/.78 Archivo,"Archivo Black",sans-serif;letter-spacing:-.06em;color:var(--R)}
+.s-red .num{color:var(--K)}
+.scr{font:700 clamp(34px,5vw,64px)/1 Caveat,cursive;letter-spacing:0;transform:rotate(-3deg);display:inline-block}
+.s-white .scr{color:var(--K)}.s-black .scr{color:var(--Wt)}
+#flow h2{font:900 clamp(32px,4.6vw,58px)/1 Archivo,sans-serif;letter-spacing:-.04em;text-transform:uppercase;display:block}
+#flow .panel h3{font:800 18px Archivo,sans-serif;text-transform:uppercase;letter-spacing:-.01em}
+.hz{min-height:min(100svh,980px)}
+.hz-in{display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(min(100svh,980px) - 2*clamp(56px,7vw,110px))}
+.mega{font:900 clamp(80px,21vw,320px)/.8 Archivo,sans-serif;letter-spacing:-.07em;margin:18px 0 0 -.04em;color:var(--K);white-space:nowrap;position:relative;z-index:0}
+.mega span{color:#fff}
+.hz-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;margin-top:22px}
+.hz .scr.big{font-size:clamp(40px,5.6vw,76px);color:#fff;margin:0;transform:rotate(-3deg)}
+.hz .scr.big2{font-size:clamp(34px,4.6vw,62px);color:var(--K);margin:0 0 0 clamp(20px,6vw,90px);transform:rotate(-3deg)}
+.hz .nh-sub{color:#1a0b09;max-width:48ch;font-size:17px;margin:16px 0 0}
+.hz .pill{background:var(--K);color:#fff;border-color:var(--K);align-self:flex-start;position:relative;z-index:2}.hz .pill b{color:#ffcf2e}
+.hz .cta,.s-black .cta{background:var(--K);color:#fff}
+.hz .cta:hover{background:#000;box-shadow:0 12px 30px -12px rgba(0,0,0,.6)}
+.hz .cta2{color:var(--K);border-color:var(--K)}
+.hz .cta2:hover{background:rgba(0,0,0,.08)}
+.hz .coach{display:block;background:var(--K);color:#fff;border-radius:18px;padding:20px 22px}
+.hz #coach{color:#fff}.hz .quote{color:#c9c9c9;margin-top:10px}
+.hz .big3{border-top:2px solid var(--K);margin-top:30px}
+.hz .big3>div+div{border-left:2px solid var(--K)}
+.hz .big3>div:nth-child(n+3){border-top-color:var(--K)}
+.hz .big3 b{font-family:Archivo,sans-serif;font-weight:900;color:var(--K)}
+.hz .big3>div:nth-child(1) b{color:#fff}
+.hz .big3 small{color:rgba(0,0,0,.55)}.hz .big3 span{color:#1a0b09}
+.hz .lvl i{background:rgba(0,0,0,.18)}.hz .lvl em{background:var(--K)}
+.pri{background:var(--R);border-color:var(--R);color:#fff}
+.s-black button:not(.pri):not(.cta):not(.chk):not([aria-pressed=true]){background:transparent;color:var(--ink);border-color:#3a3a3a}
+.s-black .panel button:not([aria-pressed=true]){background:#fff;color:#0d0d0d;border-color:#e5e2db}
+.s-black .dhead small,.s-black .legend{color:var(--mut)}
+.pipe .cd .lab,.pipe .sub{color:#1a0b09}
+.pipe .console{margin-top:16px}
+.dagfig{border:0}
+.chk:checked{background:var(--R);border-color:var(--R)}
+.cell.today{outline-color:var(--R)}
+.qtabs button{background:#fff;color:#0d0d0d}
+table th,table td{border-bottom-color:var(--line)}
+.s-black a{color:#ffcf2e}
+html.js-rv .rv{opacity:0;transform:translateY(40px) scale(.97);transition:opacity .75s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0ms)}
+html.js-rv .rv.in{opacity:1;transform:none}
+html.js-rv .sec-h.rv{transform:translateX(-60px)}html.js-rv .sec-h.rv.in{transform:none}
+@media(prefers-reduced-motion:no-preference){.mega{animation:megaIn 1.1s cubic-bezier(.2,.8,.2,1) both}@keyframes megaIn{from{letter-spacing:.05em;opacity:0}to{letter-spacing:-.07em;opacity:1}}}
+@media(max-width:800px){.hz-row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hz{min-height:auto}.hz-in{min-height:0}.mega{font-size:23vw}.num{font-size:28vw}}
+
 </style>
 </head>
 <body>
 <nav aria-label="Sections">
-<a href="#top" class="brand">Révisions ID-1</a><a href="#plan">Pipeline</a><a href="#cal">Calendrier</a><a href="#jour">Ma journée</a><a href="#questions">Questions</a><a href="#python">Stratégie Python</a><a href="#creneaux">Créneaux libres</a>
+<a href="#top" class="brand">Révisions ID-1</a><a href="#cal-s">Calendrier</a><a href="#jour-s">Ma journée</a><a href="#plan">Pipeline</a><a href="#questions">Questions</a><a href="#python">Stratégie Python</a><a href="#creneaux">Créneaux libres</a>
 <span id="sync">Sauvegarde sur cet appareil</span>
 </nav>
-<section class="nh" id="top">
-<canvas id="sphere" aria-hidden="true"></canvas>
-<div class="nh-in">
-<a class="pill" href="#plan" id="pill">Prochain examen</a>
-<h1 class="giant">Révise en profondeur.<br><span>Un point à la fois.</span></h1>
-<p class="nh-sub">Chaque point de la sphère est une séance de ton plan. Il s'allume quand tu la valides. Allume-les tous avant le 31 décembre.</p>
-<div class="nh-cta"><button type="button" class="cta" id="goFocus">Lancer une session focus <span aria-hidden="true">→</span></button><a class="cta2" href="#jour">Voir ma journée</a></div>
-<div class="big3" id="big3"></div>
-<div class="coach"><p id="coach"></p><p id="quote" class="quote"></p></div>
-</div>
-</section>
 <div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="fTitle">
 <div class="f-in">
 <p class="f-phase" id="fPhase">Session de travail</p>
@@ -402,31 +460,32 @@ html.js-rv .cal.rv.in{transform:none}
 </div>
 
 <main id="flow"><svg id="snake" aria-hidden="true"></svg>
-<section class="hero band" id="plan">
-<div class="gridbg" aria-hidden="true"></div>
-<div class="wrap" style="position:relative">
-<div class="top">
-<div>
-<h2 style="font-size:clamp(30px,4vw,44px)">Le pipeline de tes révisions</h2>
-<p class="sub">Chaque module envoie ses tâches au planificateur, qui les fait passer jusqu'à l'examen. Coche une tâche pour la valider. Le plan avance par longs blocs, deux modules par jour au maximum. Une tâche non faite est relancée le lendemain, en priorité Python, C et TLC.</p>
+<section class="hz s-red" id="top">
+<div class="wrap hz-in">
+<a class="pill" href="#plan" id="pill">Prochain examen</a>
+<h1 class="mega">RÉVISE<span>.</span></h1>
+<div class="hz-row">
+<div><p class="scr big">Pensé pour réussir.</p><p class="scr big2">Planifié pour tenir.</p>
+<p class="nh-sub">Ton mois de décembre en un seul ruban : chaque séance validée le fait avancer jusqu'au dernier examen.</p>
+<div class="nh-cta"><button type="button" class="cta" id="goFocus">Lancer une session focus <span aria-hidden="true">→</span></button><a class="cta2" href="#jour">Voir ma journée</a></div></div>
+<div class="coach"><p id="coach"></p><p id="quote" class="quote"></p></div>
 </div>
-<div class="cd" id="cd"></div>
-</div>
-<div class="fig dagfig"><svg id="dag" role="img" aria-label="Graphe du pipeline : chaque module alimente le planificateur, qui mène aux examens. Les points qui circulent sont les tâches restantes."></svg></div>
-<div class="kpis" id="kpis"></div>
-<div class="exams" id="exams"></div>
+<div class="big3" id="big3"></div>
 </div>
 </section>
-<section class="band calsec">
+<section class="band calsec s-white" id="cal-s">
 <div class="wrap">
+<div class="sec-h"><span class="num">01</span><span class="scr">Planifier ton mois</span></div>
+
 <div class="calhead"><h2>Décembre 2026</h2><span class="hint">Clique sur un jour pour ouvrir sa liste</span></div>
 <div class="cal" id="cal" role="grid" aria-label="Calendrier de décembre"></div>
 <div class="legend" id="legend"></div>
 </div>
 </section>
-
-<section class="band" style="padding-top:0">
-<div class="wrap main">
+<section class="band s-black" id="jour-s">
+<div class="wrap">
+<div class="sec-h"><span class="num">02</span><span class="scr">Exécuter ta journée</span></div>
+<div class="main">
 <div>
 <div id="jour"></div><div id="alert"></div>
 <div class="dhead"><h2 id="dtitle" tabindex="-1">Aujourd'hui</h2><small id="dsum"></small></div>
@@ -458,14 +517,29 @@ html.js-rv .cal.rv.in{transform:none}
 </div>
 </aside>
 </div>
+</div>
 </section>
-
-<section class="band" style="padding-top:0">
-<div class="wrap"><div class="console"><div class="cbar"><span class="dots3"><i></i><i></i><i></i></span>Journal d'exécution</div><pre id="log" aria-live="polite"></pre></div></div>
-</section>
-
-<section class="band alt" id="questions">
+<section class="band s-red pipe" id="plan">
 <div class="wrap">
+<div class="sec-h"><span class="num">03</span><span class="scr">Suivre le pipeline</span></div>
+
+<div class="top">
+<div>
+<h2>Le pipeline de tes révisions</h2>
+<p class="sub">Chaque module envoie ses tâches au planificateur, qui les fait passer jusqu'à l'examen. Coche une tâche pour la valider. Le plan avance par longs blocs, deux modules par jour au maximum. Une tâche non faite est relancée le lendemain, en priorité Python, C et TLC.</p>
+</div>
+<div class="cd" id="cd"></div>
+</div>
+<div class="fig dagfig"><svg id="dag" role="img" aria-label="Graphe du pipeline : chaque module alimente le planificateur, qui mène aux examens. Les points qui circulent sont les tâches restantes."></svg></div>
+<div class="kpis" id="kpis"></div>
+<div class="exams" id="exams"></div>
+<div class="console"><div class="cbar"><span class="dots3"><i></i><i></i><i></i></span>Journal d'exécution</div><pre id="log" aria-live="polite"></pre></div>
+</div>
+</section>
+<section class="band s-white" id="questions">
+<div class="wrap">
+<div class="sec-h"><span class="num">04</span><span class="scr">T'entraîner</span></div>
+
 <h2>Questions d'entraînement</h2>
 <p class="sub">Réponds de tête ou sur papier avant d'ouvrir la réponse. Une question que tu rates devient une tâche avec le bouton sous la réponse.</p>
 <div class="qtabs" id="qtabs"></div>
@@ -473,9 +547,10 @@ html.js-rv .cal.rv.in{transform:none}
 <div class="qs" id="qs"></div>
 </div>
 </section>
-
-<section class="band" id="python">
-<div class="wrap main">
+<section class="band s-black" id="python">
+<div class="wrap">
+<div class="sec-h"><span class="num">05</span><span class="scr">Certifier ton Python</span></div>
+<div class="main">
 <div class="note">
 <h2>Certification Python Data Associate</h2>
 <p><b>Le compteur affichait environ 2 jours restants le 9 décembre, donc la fenêtre se ferme vers le vendredi 11.</b> DataCamp donne 30 jours pour réussir les deux épreuves (PY101 puis le pratique PY501P), deux tentatives chacune. Si la fenêtre expire, il faut attendre 14 jours avant de se réinscrire, sans exception (<a href="https://support.datacamp.com/hc/en-us/articles/7633622364055-DataCamp-Certifications-Frequently-Asked-Questions">FAQ DataCamp</a>).</p>
@@ -487,10 +562,12 @@ html.js-rv .cal.rv.in{transform:none}
 <table><tbody id="pyt"></tbody></table>
 </div>
 </div>
+</div>
 </section>
-
-<section class="band alt" id="creneaux">
+<section class="band s-white" id="creneaux">
 <div class="wrap">
+<div class="sec-h"><span class="num">06</span><span class="scr">Organiser ta semaine</span></div>
+
 <h2>Créneaux libres de la semaine</h2>
 <p class="sub">Seuls les cours en bleu de l'emploi du temps sont comptés : statistique lundi, Python mercredi, AO et C vendredi, TLC samedi. Tout le reste est du temps de révision. Ce soir exceptionnellement : 21h à 3h avec des pauses.</p>
 <div class="scroll"><table><thead><tr><th>Jour</th><th>Cours</th><th>Créneaux de révision</th></tr></thead><tbody id="slots"></tbody></table></div>
@@ -829,7 +906,7 @@ function renderStatic(){
   $("pyt").innerHTML=PYC.map(r=>`<tr><td>${r[0]}</td><td style="white-space:nowrap;text-align:right">${r[1]}</td></tr>`).join("");
   $("slots").innerHTML=[1,2,3,4,5,6,0].map(w=>`<tr><td><b>${WDL[w]}</b></td><td>${COURS[w]}</td><td style="white-space:nowrap">${SLOTS[w].map(([a,b])=>a.replace(":","h")+" à "+b.replace(":","h")).join("<br>")}</td></tr>`).join("");
 }
-function render(){if(window.sphereMap)sphereMap();renderHero();renderExams();renderCal();renderDay();renderProg();renderPrio();renderKpis();drawDag()}
+function render(){renderHero();renderExams();renderCal();renderDay();renderProg();renderPrio();renderKpis();drawDag()}
 
 /* persistence: this device + shared plan when available */
 let db=null,ref=null,ready=false,writing=false,again=false,ro=false;
@@ -973,35 +1050,6 @@ $("qs").addEventListener("click",e=>{const b=e.target.closest("[data-rev]");if(!
 $("rnd").addEventListener("click",()=>{const ks=Object.keys(Q);qm=ks[Math.floor(Math.random()*ks.length)];renderQ();const i=Math.floor(Math.random()*Q[qm].length);const el=$("q-"+qm+"-"+i);if(el){el.scrollIntoView({block:"center"});el.querySelector("summary").focus()}});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(renderCal,150)});
 
-/* sphere */
-{
-const cv=$("sphere"),ctx=cv.getContext&&cv.getContext("2d");const N=1400,P=[];
-for(let i=0;i<N;i++){const y=1-(i+.5)/N*2,r=Math.sqrt(1-y*y),th=i*2.399963;P.push([Math.cos(th)*r,y,Math.sin(th)*r])}
-let W=0,H=0,dpr=1,rot=0,mx=0,my=0,tmx=0,tmy=0,vis=true,map=[];
-const col=k=>getComputedStyle(document.documentElement).getPropertyValue("--"+k).trim()||"#fff";
-window.sphereMap=()=>{const ts=[...st.tasks].sort((a,b)=>a.d.localeCompare(b.d)||toM(a.t)-toM(b.t));map=new Array(N).fill(null);ts.forEach((t,k)=>{map[Math.floor((k+.5)/ts.length*N)]={done:t.done,today:t.d===TODAY,c:col(t.m)}})};
-const size=()=>{dpr=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr};
-function frame(ts){
-  if(!ctx)return;if(vis&&!document.hidden){
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-  const R=Math.min(W*.36,H*.21,260),cx=W>900?W*.72:W/2,cy=W>900?H*.3:R+70;
-  if(!RM)rot+=.0022;mx+=(tmx-mx)*.05;my+=(tmy-my)*.05;
-  const ay=rot+mx*.5,ax=-.3+my*.3,ca=Math.cos(ay),sa=Math.sin(ay),cb=Math.cos(ax),sb=Math.sin(ax);const pulse=.5+.5*Math.sin(ts/300);
-  for(let i=0;i<N;i++){const[x0,y0,z0]=P[i];const x1=x0*ca+z0*sa,z1=-x0*sa+z0*ca;const y1=y0*cb-z1*sb,z=y0*sb+z1*cb;
-    const d=(z+1.6)/2.6;const px=cx+x1*R,py=cy+y1*R;const m=map[i];
-    if(m){ if(m.done){ctx.shadowColor=m.c;ctx.shadowBlur=6*d;ctx.fillStyle=m.c;ctx.globalAlpha=.35+.65*d;ctx.beginPath();ctx.arc(px,py,3.4*d+.8,0,7);ctx.fill();ctx.shadowBlur=0}
-      else if(m.today){ctx.globalAlpha=(.4+.6*pulse)*d;ctx.fillStyle="#e5383b";ctx.fillRect(px-1.6*d,py-1.6*d,3.2*d,3.2*d)}
-      else{ctx.globalAlpha=.25+.45*d;ctx.fillStyle="#1d1b16";ctx.fillRect(px-1.2*d,py-1.2*d,2.4*d,2.4*d)}}
-    else{ctx.globalAlpha=.12+.38*d;ctx.fillStyle="#2b2410";ctx.fillRect(px-.9*d,py-.9*d,1.8*d,1.8*d)}
-  }ctx.globalAlpha=1}
-  requestAnimationFrame(frame);
-}
-if(ctx){size();window.addEventListener("resize",size);
-  document.querySelector(".nh").addEventListener("pointermove",e=>{tmx=e.clientX/innerWidth*2-1;tmy=e.clientY/innerHeight*2-1});
-  if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe(cv)}
-  requestAnimationFrame(frame)}
-}
-
 /* focus mode */
 let fT=null,fEnd=0,fLen=0,fRun=false,fBreak=false,fLeft=0;
 const fKey="revfocus-"+TODAY;let fCount=0;try{fCount=Number(localStorage.getItem(fKey)||0)}catch(e){}
@@ -1025,51 +1073,45 @@ $("fClose").addEventListener("click",closeFocus);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("focus").hidden)closeFocus()});
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-fo]");if(!b)return;openFocus(st.tasks.find(t=>t.id===b.dataset.fo))});
 
-/* ---- scroll: snake, tones, reveals ---- */
+/* ---- ribbon drawn by a pencil while scrolling ---- */
 {
 const main=$("flow"),svg=$("snake");
-const TONES=["#fff6d1","#ffe9e4","#e6f6ea","#e8efff","#fff6d1","#ffe9e4","#e6f6ea"];
-let path=null,head=null,len=0,H=0,W=0,ticking=false;
+let pr=null,pk=null,pen=null,len=0,H=0,W=0,ticking=false;
+const PEN=`<g id="pen"><ellipse cx="-70" cy="22" rx="80" ry="7" fill="rgba(0,0,0,.18)"/><path d="M0,0 L-15,-5.5 L-15,5.5Z" fill="#1b1b1b"/><path d="M-15,-5.5 L-38,-14 L-38,14 L-15,5.5Z" fill="#f2c48d"/><path d="M-15,0 L-38,0 L-38,14 L-15,5.5Z" fill="#d9a066"/><rect x="-132" y="-14" width="94" height="28" fill="#ffcf2e"/><rect x="-132" y="-14" width="94" height="8" fill="#ffe27a"/><rect x="-132" y="6" width="94" height="8" fill="#e0a400"/><rect x="-150" y="-15" width="18" height="30" fill="#c9ccd1"/><rect x="-150" y="-15" width="18" height="6" fill="#eef0f2"/><path d="M-146,-15v30M-140,-15v30M-136,-15v30" stroke="#9aa0a8" stroke-width="1.2"/><rect x="-172" y="-14" width="24" height="28" rx="7" fill="#ff7aa2"/><rect x="-172" y="-14" width="24" height="8" rx="4" fill="#ffa6c1"/></g>`;
 function build(){
   W=main.clientWidth;H=main.offsetHeight;if(!W||!H)return;
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.height=H+"px";
-  const g=Math.max(16,(W-Math.min(W,1240+2*Math.max(16,W*.05)))/2+Math.max(16,W*.05));
-  const xa=g/2,xb=W-g/2,amp=Math.max(0,g/2-12);
-  const secs=[...main.querySelectorAll(":scope>section")];const bounds=secs.slice(1).map(x=>x.offsetTop);
-  let side=0,y=24;let d=`M${xa},${y}`;const X=sd=>sd?xb:xa;
-  const run=(y1,y2,sd)=>{let yy=y1,k=0;while(y2-yy>160){const ny=Math.min(y2,yy+260);const wx=X(sd)+(sd?-1:1)*(k%2?-amp:amp);d+=` Q${wx},${(yy+ny)/2} ${X(sd)},${ny}`;yy=ny;k++}if(y2>yy)d+=` L${X(sd)},${y2}`;return y2};
-  for(const by of bounds){y=run(y,by-46,side);const ns=1-side;d+=` C${X(side)},${by-6} ${X(ns)},${by+6} ${X(ns)},${by+46}`;side=ns;y=by+46}
-  run(y,H-24,side);
-  svg.innerHTML=`<defs><linearGradient id="sg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${H}"><stop offset="0" stop-color="#e5383b"/><stop offset=".25" stop-color="#ffb703"/><stop offset=".5" stop-color="#2b9348"/><stop offset=".75" stop-color="#1f6feb"/><stop offset="1" stop-color="#e5383b"/></linearGradient></defs>
-<path d="${d}" class="sn-track"/><path d="${d}" class="sn-body" id="snBody"/><g id="snHead" class="sn-head"><circle r="15" class="sn-h"/><circle cx="6" cy="-6" r="3.6" fill="#fff"/><circle cx="6" cy="6" r="3.6" fill="#fff"/><circle cx="7.2" cy="-6" r="1.7" fill="#16181d"/><circle cx="7.2" cy="6" r="1.7" fill="#16181d"/><path d="M15,0 l9,-3 m-9,3 l9,3" class="sn-tongue"/></g>`;
-  path=$("snBody");head=$("snHead");len=path.getTotalLength();path.style.strokeDasharray=len;update();
+  const secs=[...main.querySelectorAll(":scope>section")];const narrow=W<700;
+  const sw=narrow?26:Math.min(84,Math.max(46,W*.05));
+  const L=W*(narrow?.12:.08),Rr=W*(narrow?.88:.92);
+  const pts=[[-sw,secs[0].offsetHeight*.22]];
+  secs.forEach((sec,i)=>{const T=sec.offsetTop,h=sec.offsetHeight;const n=Math.max(1,Math.round(h/(narrow?520:620)));for(let k=0;k<n;k++){const y=T+h*((k+.5)/n)+(i===0&&k===0?h*.18:0);pts.push([pts.length%2?Rr:L,Math.min(H-sw,y)])}});
+  pts.push([pts.length%2?W+sw:-sw,H-sw]);
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i];const dir=c>a?1:-1,dy=e-b;d+=` C${a+dir*W*.5},${b+dy*.1} ${c+dir*W*.22},${e-dy*.6} ${c},${e}`}
+  const reds=secs.filter(x=>x.classList.contains("s-red")).map(x=>`<rect x="-200" y="${x.offsetTop}" width="${W+400}" height="${x.offsetHeight}"/>`).join("");
+  const others=secs.filter(x=>!x.classList.contains("s-red")).map(x=>`<rect x="-200" y="${x.offsetTop}" width="${W+400}" height="${x.offsetHeight}"/>`).join("");
+  svg.innerHTML=`<defs><clipPath id="cR">${reds}</clipPath><clipPath id="cN">${others}</clipPath></defs><path d="${d}" class="rb rb-r" clip-path="url(#cN)" style="stroke-width:${sw}px"/><path d="${d}" class="rb rb-k" clip-path="url(#cR)" style="stroke-width:${sw}px"/>${PEN}`;
+  pr=svg.querySelector(".rb-r");pk=svg.querySelector(".rb-k");pen=$("pen");len=pr.getTotalLength();
+  pr.style.strokeDasharray=pk.style.strokeDasharray=len;pen.dataset.s=narrow?.55:1;update();
 }
 function update(){
-  ticking=false;if(!path)return;
-  const r=main.getBoundingClientRect();const ty=Math.min(H-24,Math.max(0,innerHeight*.62-r.top));const p=ty/H;
-  let lo=0,hi=len;for(let i=0;i<22;i++){const mid=(lo+hi)/2;if(path.getPointAtLength(mid).y<ty)lo=mid;else hi=mid}
-  const l=Math.max(1,lo);path.style.strokeDashoffset=(len-l).toFixed(1);
-  const a=path.getPointAtLength(l),b=path.getPointAtLength(Math.max(0,l-3));const ang=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;
-  head.setAttribute("transform",`translate(${a.x.toFixed(1)},${a.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
-  head.style.opacity=p>0.002?1:0;
+  ticking=false;if(!pr)return;
+  const r=main.getBoundingClientRect();const ty=Math.min(H-2,Math.max(0,innerHeight*.66-r.top));
+  let lo=0,hi=len;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(pr.getPointAtLength(m).y<ty)lo=m;else hi=m}
+  const l=Math.max(1,lo);const off=(len-l).toFixed(1);pr.style.strokeDashoffset=off;pk.style.strokeDashoffset=off;
+  const a=pr.getPointAtLength(l),b=pr.getPointAtLength(Math.max(0,l-6));const ang=Math.atan2(a.y-b.y,a.x-b.x)*180/Math.PI;
+  pen.setAttribute("transform",`translate(${a.x.toFixed(1)},${a.y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${pen.dataset.s})`);
 }
 addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
 if(window.ResizeObserver){let t;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(build,120)}).observe(main)}
 addEventListener("load",build);build();
-
-const secs=[...main.querySelectorAll(":scope>section")];
-secs.forEach((s,i)=>s.dataset.tone=TONES[i%TONES.length]);
-if(window.IntersectionObserver){
-  const to=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)document.body.style.backgroundColor=e.target.dataset.tone},{rootMargin:"-45% 0px -45% 0px"});
-  secs.forEach(s=>to.observe(s));
-  const top=new IntersectionObserver(es=>{if(es[0].isIntersecting)document.body.style.backgroundColor="#ffffff"},{threshold:.5});top.observe(document.querySelector(".nh"));
-  if(!RM){
-    document.documentElement.classList.add("js-rv");
-    const els=main.querySelectorAll("h2,.sub,.panel,.dagfig,.kpi,.ex,.cal,.console,details.q,.scroll,.note,.calhead,.u");
-    const ro2=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add("in");ro2.unobserve(e.target)}},{rootMargin:"0px 0px -8% 0px"});
-    els.forEach((el,i)=>{el.classList.add("rv");const sib=[...el.parentElement.children].indexOf(el);el.style.setProperty("--d",Math.min(sib,6)*70+"ms");ro2.observe(el)});
-    setTimeout(()=>els.forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight)el.classList.add("in")}),60);
-  }
+if(window.IntersectionObserver&&!RM){
+  document.documentElement.classList.add("js-rv");
+  const els=main.querySelectorAll(".sec-h,h2,.sub,.panel,.dagfig,.kpi,.ex,.cal,.console,details.q,.scroll,.note,.u,.big3>div,.list");
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}},{rootMargin:"0px 0px -8% 0px"});
+  els.forEach(el=>{el.classList.add("rv");const sib=[...el.parentElement.children].indexOf(el);el.style.setProperty("--d",Math.min(sib,6)*70+"ms");io.observe(el)});
+  setTimeout(()=>els.forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add("in")}),60);
 }
 }
 
