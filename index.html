@@ -1534,7 +1534,20 @@ function brief(){let k="";try{k=localStorage.getItem("revbrief")||""}catch(e){}i
   m.addEventListener("click",e=>{if(e.target===m)close()});document.addEventListener("keydown",function k(e){if(e.key==="Escape"){close();document.removeEventListener("keydown",k)}});
 }
 
-render();if(dagRO)dagRO.observe($("dag"));renderBoard();fsInit();ghLoad();setInterval(()=>{if(!document.hidden&&!owner())ghLoad()},120000);autoReplan();tick();setInterval(tick,1000);fRestore();setTimeout(brief,900);
+
+function fixToday1210(){if(st.v1210)return;st.v1210=1;const D=Y+"-12-10";
+  const tl=st.tasks.filter(t=>t.d===D&&t.m==="TLC"&&!t.done);
+  if(!st.tasks.some(t=>t.id==="c1210a"))st.tasks.push(
+    {id:"c1210a",d:D,t:"14:30",n:120,m:"SDA",x:"C – Tutorial 1: read the whole sheet, solve the first exercises on paper",dl:"",done:false},
+    {id:"c1210b",d:D,t:"16:45",n:120,m:"SDA",x:"C – Tutorial 1: code the next exercises in C, compile and test",dl:"",done:false},
+    {id:"c1210c",d:D,t:"20:30",n:60,m:"SDA",x:"C – Tutorial 1: finish, fix your mistakes, write down questions",dl:"",done:false});
+  const F=Y+"-12-11",S=Y+"-12-12",set=(id,d,t,n)=>{const k=st.tasks.find(x=>x.id===id);if(k&&!k.done){k.d=d;k.t=t;if(n)k.n=n}};
+  set("s5",F,"10:45",120);set("s6",F,"12:45",90);set("s7",F,"19:00",120);set("s8",F,"21:00",120);set("s9",S,"08:30",105);set("s10",S,"17:00",120);set("s15",S,"19:15",120);set("s16",S,"21:15",105);
+  st.tasks=st.tasks.filter(x=>!(["s11","s14"].includes(x.id)&&!x.done));
+  const mv=st.tasks.filter(x=>["s12","s13","s17"].includes(x.id)&&!x.done);if(mv.length)replan(mv,Y+"-12-13");
+  log("INFO","today: 5 h of C (tutorial 1), TLC labs moved to the next days");save()}
+
+render();if(dagRO)dagRO.observe($("dag"));renderBoard();fsInit();ghLoad();setInterval(()=>{if(!document.hidden&&!owner())ghLoad()},120000);fixToday1210();render();autoReplan();tick();setInterval(tick,1000);fRestore();setTimeout(brief,900);
 setInterval(()=>{if(document.hidden)return;renderKpis()},60000);
 setTimeout(()=>$("cal").classList.remove("intro"),1600);
 }
