@@ -571,6 +571,20 @@ h1,h2,h3{text-wrap:balance}
 @keyframes nagIn{from{transform:translateY(120%) rotate(-4deg);opacity:0}}
 @keyframes nagSh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 @media (max-width:600px){.press{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:11.5px;padding:7px 14px}.press .pr-ex{grid-column:1;grid-row:1}.press .pr-lost{grid-column:1;grid-row:2}.press .pr-go{grid-column:2;grid-row:1/3;padding:8px 11px;font-size:12px}}
+
+.brief{position:fixed;inset:0;z-index:48;display:grid;place-items:center;padding:16px;background:rgba(10,10,10,.55);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
+.brief.on{opacity:1}
+.bf-in{width:min(560px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:26px 26px 22px;border-top:10px solid #e8291c;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);transform:translateY(24px) scale(.97);transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+.brief.on .bf-in{transform:none}
+.bf-k{font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:#e8291c;margin:0 0 6px}
+.bf-in h2{font:900 clamp(30px,5vw,42px)/1 Archivo,sans-serif;margin:0 0 12px;text-transform:uppercase}
+.bf-in p{margin:0 0 10px;color:#333}.bf-in b{color:#111}
+.bf-mv{background:#fff4d6;border-radius:10px;padding:8px 12px}
+.bf-l{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.bf-l li{display:flex;gap:8px;align-items:baseline;font-size:15px;padding:8px 10px;border:1px solid #eee;border-radius:10px}
+.bf-l .tm{font:700 13px ui-monospace,Menlo,monospace;color:#666;min-width:3.2em}
+.bf-tot{font-weight:700}
+.bf-b{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.bf-b .pr-go{font-size:15px;padding:12px 18px}.bf-b .nag-x{color:#111;border-color:#111}
 </style>
 </head>
 <body>
@@ -1036,7 +1050,7 @@ function renderCal(){
 function renderPrio(){$("prio").innerHTML=Object.keys(MODS).map(k=>{const i=st.prio.indexOf(k);return `<button type="button" style="--c:var(--${k})" aria-pressed="${i>=0}" data-p="${k}">${i>=0?(i+1)+". ":""}${L(k)}</button>`}).join("")}
 setInterval(()=>{if(!document.hidden)renderBilan()},60000);
 function tick(){
-  const t=new Date();const nd=studyDay();if(nd!==TODAY&&nd>=START){TODAY=nd;render();autoReplan()}
+  const t=new Date();const nd=studyDay();if(nd!==TODAY&&nd>=START){TODAY=nd;render();autoReplan();setTimeout(brief,500)}
   const up=st.ex.filter(e=>e.x.startsWith("Exam")).map(e=>{const d=pd(e.d);d.setHours(8,30,0,0);return{e,ms:d-t}}).filter(o=>o.ms>0).sort((a,b)=>a.ms-b.ms);
   if(!up.length){$("cd").innerHTML=`<p class="lab">Exams finished. Well done.</p>`;$("cd").dataset.k="";return}
   const e=up[0].e,ms=up[0].ms;const v=[Math.floor(ms/864e5),Math.floor(ms/36e5)%24,Math.floor(ms/6e4)%60,Math.floor(ms/1e3)%60].map(pad);
@@ -1046,7 +1060,7 @@ function tick(){
   cd.querySelectorAll("[data-u]").forEach(b=>{const nv=v[+b.dataset.u];if(b.textContent!==nv){b.textContent=nv;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}});
 }
 let notice="";
-function autoReplan(){const n=replan();if(n){notice=`${n} unfinished task${n>1?"s":""} moved automatically.`;renderDay()}}
+function autoReplan(){const n=replan();movedN+=n;if(n){notice=`${n} unfinished task${n>1?"s":""} moved automatically.`;renderDay()}}
 function modOpts(v){return Object.keys(MODS).map(k=>`<option value="${k}"${k===v?" selected":""}>${MODS[k]}</option>`).join("")}
 function formHTML(t,isNew){
   return `<form class="f ed" id="tf"><div class="full"><label for="fx">Task</label><input id="fx" required value="${esc(t.x)}" placeholder="E.g. tree tutorial exercises"></div>
@@ -1288,7 +1302,7 @@ let fTask=null;
 function openFocus(t){fTask=t||nextTask(sel===TODAY?TODAY:sel);const f=$("focus");f.hidden=false;document.body.style.overflow="hidden";
   $("fTitle").textContent=fTask?fTask.x:"Free session";$("fMeta").innerHTML=fTask?`<span class="tag" style="--c:var(--${esc(fTask.m)})">${esc(L(fTask.m))}</span>${fmtD(fTask.d)} · ${esc(fTask.t.replace(":","h"))} · ${dur(Number(fTask.n))}`:"";
   f.style.setProperty("--c",fTask?`var(--${fTask.m})`:"#58a6ff");clearInterval(fT);fRun=false;fSet(false);$("fStart").focus()}
-function closeFocus(){if(fRun)fAcc();stopRing();$("focus").hidden=true;document.body.style.overflow="";clearInterval(fT);fRun=false}
+function closeFocus(){if(fRun)fAcc();stopRing();try{localStorage.removeItem("revfocus-state")}catch(e){}$("focus").hidden=true;document.body.style.overflow="";clearInterval(fT);fRun=false}
 
 /* ===== mode pression ===== */
 let fSA=0;const fMsKey="revfocusms-"+TODAY;
@@ -1485,7 +1499,42 @@ $("folders").addEventListener("input",e=>{const m=e.target.dataset.flt;if(!m)ret
 renderStatic();renderQ();
 log("INFO",`pipeline loaded: ${st.tasks.length} tasks over ${DAYS.length} days, ${st.tasks.filter(t=>t.done).length} done`);
 log("INFO",`slots: only the blue classes, day ends at 5 a.m.`);
-render();if(dagRO)dagRO.observe($("dag"));renderBoard();fsInit();ghLoad();setInterval(()=>{if(!document.hidden&&!owner())ghLoad()},120000);autoReplan();tick();setInterval(tick,1000);
+
+
+/* ===== session focus persistante + rappel du jour ===== */
+var movedN=0;
+function fSave(){try{if($("focus").hidden){localStorage.removeItem("revfocus-state");return}localStorage.setItem("revfocus-state",JSON.stringify({id:fTask?fTask.id:null,run:fRun,end:fEnd,left:fLeft,len:fLen,brk:fBreak,sa:fSA,day:TODAY}))}catch(e){}}
+["fStart","fPlus","fDone","fNext","fStop"].forEach(id=>$(id)&&$(id).addEventListener("click",()=>setTimeout(fSave,0)));
+function fRestore(){let o=null;try{o=JSON.parse(localStorage.getItem("revfocus-state")||"null")}catch(e){}if(!o)return;
+  const t=o.id?st.tasks.find(x=>x.id===o.id):null;openFocus(t||null);
+  fBreak=!!o.brk;$("focus").classList.toggle("brk",fBreak);$("fPhase").textContent=fBreak?"Break: stand up, drink some water":"Work session";
+  fLen=o.len||fLen;
+  if(o.run){const left=o.end-Date.now();
+    if(left>0){fRun=true;fEnd=o.end;fSA=o.sa||Date.now();fT=setInterval(fDraw,250);$("fStart").textContent="Pause";schedAlarm(left,fBreak);
+      const wake=()=>{acx();if(fRun)schedAlarm(fEnd-Date.now(),fBreak);removeEventListener("pointerdown",wake)};addEventListener("pointerdown",wake);log("INFO","focus session restored after reload")}
+    else{fSA=o.sa||0;fAcc(o.end);fRun=false;fLeft=0;fDraw();if(-left<15*60000)startRing(fBreak);if(!fBreak){fCount++;try{localStorage.setItem(fKey,fCount)}catch(e){}}fSet(!fBreak)}}
+  else{fLeft=o.left||fLeft;$("fStart").textContent="Resume"}
+  fDraw();fSave()}
+function brief(){let k="";try{k=localStorage.getItem("revbrief")||""}catch(e){}if(k===TODAY||!$("focus").hidden)return;try{localStorage.setItem("revbrief",TODAY)}catch(e){}
+  const y=addD(TODAY,-1),sum=a=>a.reduce((s,t)=>s+Number(t.n||0),0);
+  const yp=sum(dayTasks(y)),yd=sum(st.tasks.filter(t=>t.done&&(t.dd||t.d)===y));
+  const td=dayTasks(TODAY).filter(t=>!t.done);const ex=st.ex.filter(e=>e.x.startsWith("Exam")&&e.d>=TODAY).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  const H=m=>(m/60).toFixed(1)+" h";
+  const yLine=yp?`Yesterday: <b>${H(yd)}</b> done out of <b>${H(yp)}</b> planned.${yd<yp*.5?" Not good enough. Today you make up for it.":" Good. Keep going."}`:"Fresh start today.";
+  const mv=movedN?`<p class="bf-mv">${movedN} unfinished task${movedN>1?"s were":" was"} moved into the coming days, by priority (Python, C, TLC first).</p>`:"";
+  const m=document.createElement("div");m.className="brief";m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");
+  m.innerHTML=`<div class="bf-in"><p class="bf-k">${fmtD(TODAY)}${ex?` · ${esc(L(ex.m))} in ${daysTo(ex.d)} days`:""}</p><h2>Here is your day.</h2><p>${yLine}</p>${mv}
+  <ol class="bf-l">${td.length?td.map(t=>`<li><span class="tm">${esc(t.t)}</span><span class="tag" style="--c:var(--${esc(t.m)})">${esc(L(t.m))}</span>${esc(t.x)}</li>`).join(""):"<li>Nothing planned today. Reread your summary sheets.</li>"}</ol>
+  <p class="bf-tot">${td.length} task${td.length>1?"s":""} · ${H(sum(td))} to do today.</p>
+  <div class="bf-b"><button type="button" class="pr-go" id="bfGo">Start the first task now</button><button type="button" class="nag-x" id="bfX">See my day</button></div></div>`;
+  document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
+  const close=()=>{m.classList.remove("on");setTimeout(()=>m.remove(),400)};
+  m.querySelector("#bfGo").addEventListener("click",()=>{close();openFocus(nextTask(TODAY))});
+  m.querySelector("#bfX").addEventListener("click",()=>{close();sel=TODAY;render();const j=$("jour-s");if(j)j.scrollIntoView({behavior:"smooth"})});
+  m.addEventListener("click",e=>{if(e.target===m)close()});document.addEventListener("keydown",function k(e){if(e.key==="Escape"){close();document.removeEventListener("keydown",k)}});
+}
+
+render();if(dagRO)dagRO.observe($("dag"));renderBoard();fsInit();ghLoad();setInterval(()=>{if(!document.hidden&&!owner())ghLoad()},120000);autoReplan();tick();setInterval(tick,1000);fRestore();setTimeout(brief,900);
 setInterval(()=>{if(document.hidden)return;renderKpis()},60000);
 setTimeout(()=>$("cal").classList.remove("intro"),1600);
 }
