@@ -554,6 +554,23 @@ h1,h2,h3{text-wrap:balance}
 #intro b{font:900 clamp(60px,14vw,190px)/1 Archivo,sans-serif;color:#111;letter-spacing:-.02em;animation:introT .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes introUp{to{transform:translateY(-100%)}}@keyframes introT{from{transform:translateY(40px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#intro{display:none}}
+
+.press{position:sticky;top:var(--nh,60px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px max(5vw,16px);background:#111;color:#fff;font:600 14px/1.3 ui-monospace,Menlo,monospace;transition:background .5s}
+.press b{color:#ffd23f}.press .sec{display:inline-block;min-width:3.2ch;color:#ff5a4e}
+.press .pr-lost{flex:1;min-width:0}
+.press.bad{background:#b3140b;animation:pbad 2s ease-in-out infinite}.press.bad b{color:#fff}
+@keyframes pbad{50%{background:#e8291c}}
+.press.on{background:#1f9d55}.press.on b{color:#fff}
+.pr-go{background:#ffd23f;color:#111;border:0;border-radius:99px;padding:7px 14px;font:800 13px Archivo,sans-serif;cursor:pointer;white-space:nowrap}
+.pr-go:hover{background:#fff}
+.nag{position:fixed;left:max(2vw,12px);bottom:max(2vw,12px);z-index:45;max-width:min(440px,calc(100vw - 24px));background:#e8291c;color:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 24px 60px -18px rgba(0,0,0,.6);border:3px solid #111}
+.nag p{margin:0 0 12px;font:800 19px/1.3 Archivo,sans-serif}.nag b{color:#ffd23f}
+.nag div{display:flex;gap:10px;flex-wrap:wrap}.nag .pr-go{font-size:15px;padding:10px 16px}
+.nag-x{background:transparent;color:#fff;border:2px solid #fff;border-radius:99px;padding:8px 14px;font:700 14px Archivo,sans-serif;cursor:pointer}
+.nag.in{animation:nagIn .55s cubic-bezier(.2,1.4,.4,1) both,nagSh .5s .55s}
+@keyframes nagIn{from{transform:translateY(120%) rotate(-4deg);opacity:0}}
+@keyframes nagSh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media (max-width:600px){.press{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:11.5px;padding:7px 14px}.press .pr-ex{grid-column:1;grid-row:1}.press .pr-lost{grid-column:1;grid-row:2}.press .pr-go{grid-column:2;grid-row:1/3;padding:8px 11px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -561,6 +578,8 @@ h1,h2,h3{text-wrap:balance}
 <a href="#top" class="brand">Révisions ID-1</a><a href="#bilan">Bilan</a><a href="#infos">Infos et notes</a><a href="#cal-s">Calendrier</a><a href="#jour-s">Ma journée</a><a href="#plan">Pipeline</a><a href="#questions">Questions</a><a href="#python">Stratégie Python</a><a href="#creneaux">Créneaux libres</a>
 <span id="sync">Sauvegarde sur cet appareil</span>
 </nav>
+<div class="press" id="press"><span class="pr-ex" id="prEx"></span><span class="pr-lost" id="prLost"></span><button type="button" class="pr-go" id="prGo">Lancer 50 min →</button></div>
+<div class="nag" id="nag" hidden role="alert"><p id="nagT"></p><div><button type="button" class="pr-go" id="nagGo">Lancer 50 min maintenant</button><button type="button" class="nag-x" id="nagX">Je m'y mets</button></div></div>
 <div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-labelledby="fTitle">
 <div class="f-in">
 <p class="f-phase" id="fPhase">Session de travail</p>
@@ -1260,16 +1279,55 @@ function startRing(brk){fRing=true;$("fStop").hidden=false;$("focus").classList.
   setTimeout(()=>{if(fRing)stopRing()},brk?8000:34000)}
 
 function fDraw(){const left=fRun?fEnd-Date.now():fLeft;$("fTime").textContent=fmt(left);const a=$("fArc");const C=2*Math.PI*88;a.style.strokeDasharray=C;a.style.strokeDashoffset=(C*(1-Math.max(0,left)/fLen)).toFixed(1);
-  if(fRun&&left<=0){fRun=false;clearInterval(fT);startRing(fBreak);
+  if(fRun&&left<=0){fAcc(fEnd);fRun=false;clearInterval(fT);startRing(fBreak);
     if(!fBreak){fCount++;try{localStorage.setItem(fKey,fCount)}catch(e){}log("OK",`session focus terminée (${fCount} aujourd'hui)`);burst(innerWidth/2,innerHeight/2.6,["#ffffff","#58a6ff","#d99a00"],30);fSet(true)}else fSet(false)}}
 function fSet(brk){fBreak=brk;const t=fTask;const mins=brk?10:Math.min(50,Math.max(15,Number(t?t.n:50)));fLen=fLeft=mins*60000;$("fPhase").textContent=brk?"Pause : lève-toi, bois de l'eau":"Session de travail";$("focus").classList.toggle("brk",brk);$("fStart").textContent=brk?"Démarrer la pause":"Démarrer";$("fCount").textContent=`Sessions terminées aujourd'hui : ${fCount}`;fDraw()}
 let fTask=null;
 function openFocus(t){fTask=t||nextTask(sel===TODAY?TODAY:sel);const f=$("focus");f.hidden=false;document.body.style.overflow="hidden";
   $("fTitle").textContent=fTask?fTask.x:"Séance libre";$("fMeta").innerHTML=fTask?`<span class="tag" style="--c:var(--${esc(fTask.m)})">${esc(L(fTask.m))}</span>${fmtD(fTask.d)} · ${esc(fTask.t.replace(":","h"))} · ${dur(Number(fTask.n))}`:"";
   f.style.setProperty("--c",fTask?`var(--${fTask.m})`:"#58a6ff");clearInterval(fT);fRun=false;fSet(false);$("fStart").focus()}
-function closeFocus(){stopRing();$("focus").hidden=true;document.body.style.overflow="";clearInterval(fT);fRun=false}
+function closeFocus(){if(fRun)fAcc();stopRing();$("focus").hidden=true;document.body.style.overflow="";clearInterval(fT);fRun=false}
+
+/* ===== mode pression ===== */
+let fSA=0;const fMsKey="revfocusms-"+TODAY;
+const focusMs=()=>{let v=0;try{v=Number(localStorage.getItem(fMsKey)||0)}catch(e){}return v+(fRun&&!fBreak&&fSA?Date.now()-fSA:0)};
+function fAcc(until){if(fSA&&!fBreak){const add=Math.max(0,Math.min(until||Date.now(),Date.now())-fSA);let v=0;try{v=Number(localStorage.getItem(fMsKey)||0)}catch(e){}try{localStorage.setItem(fMsKey,v+add)}catch(e){}}fSA=0}
+function pressData(){const t=new Date();let nm=t.getHours()*60+t.getMinutes()+t.getSeconds()/60;if(t.getHours()<5)nm+=1440;
+  let free=0;for(const[a,b]of slotsOf(TODAY)){const x=toM(a),y=toM(b);free+=Math.max(0,Math.min(nm,y)-x)}
+  const doneM=st.tasks.filter(o=>o.done&&(o.dd||o.d)===TODAY).reduce((s,o)=>s+Number(o.n||0),0);
+  const worked=Math.max(focusMs()/60000,doneM);const lost=Math.max(0,free-worked);
+  const ex=st.ex.filter(e=>e.x.startsWith("Examen")&&e.d>=TODAY).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  let exMs=0;if(ex){const d=pd(ex.d);d.setHours(8,30,0,0);exMs=d-t}
+  const work=st.tasks.filter(o=>!o.done&&o.d>=TODAY).reduce((s,o)=>s+Number(o.n||0),0);
+  const plan=dayTasks(TODAY).reduce((s,o)=>s+Number(o.n||0),0);
+  return{lost,worked,ex,exMs,work,doneM,plan}}
+const hms=m=>{const s=Math.floor(m*60);return`${Math.floor(s/3600)} h ${pad(Math.floor(s/60)%60)} min ${pad(s%60)} s`};
+const hm=m=>{m=Math.round(m);return m>=60?`${Math.floor(m/60)} h ${pad(m%60)}`:`${m} min`};
+function renderPress(){const P=pressData(),el=$("press");if(!el)return;const on=fRun&&!fBreak;
+  el.classList.toggle("on",on);el.classList.toggle("bad",!on&&P.lost>=60);
+  if(P.ex){const ms=Math.max(0,P.exMs),s=Math.floor(ms/1000);$("prEx").innerHTML=`<b>${esc(L(P.ex.m))}</b> dans ${Math.floor(s/86400)} j ${pad(Math.floor(s/3600)%24)} h ${pad(Math.floor(s/60)%60)} min <b class="sec">${pad(s%60)} s</b>`}
+  $("prLost").innerHTML=on?`En session : <b>${hm(focusMs()/60000)}</b> de vrai travail aujourd'hui`:`Temps perdu aujourd'hui : <b>${hms(P.lost)}</b>`;
+  $("prGo").hidden=on;
+  if(document.hidden&&!fRun&&!fRing)document.title=`⚠ ${hm(P.lost)} perdues · ${P.ex?L(P.ex.m)+" J-"+Math.ceil(P.exMs/864e5):""}`;
+}
+const NAGS=[
+ P=>`${L(P.ex.m)} dans ${Math.ceil(P.exMs/864e5)} jours. Chaque heure perdue maintenant, tu la paieras la veille de l'examen.`,
+ P=>`Tu as déjà perdu <b>${hm(P.lost)}</b> aujourd'hui. Pas demain : maintenant.`,
+ P=>`Il reste <b>${hm(P.work)}</b> de travail avant le 31. Personne ne va les faire à ta place.`,
+ P=>`Aujourd'hui : <b>${hm(P.doneM)}</b> faites sur <b>${hm(P.plan)}</b> prévues. Le compteur tourne.`,
+ P=>`Dans ${Math.ceil(P.exMs/864e5)} jours, tu seras devant la copie de ${L(P.ex.m)}. Ce que tu fais dans l'heure qui vient compte.`,
+ P=>`Tu attends d'avoir envie ? L'envie vient après 10 minutes de travail, pas avant. Lance la session.`,
+ P=>`${hm(P.lost)} perdues, c'est ${Math.max(1,Math.round(P.lost/50))} session${P.lost>=75?"s":""} focus que tu ne récupéreras pas.`];
+let nagI=Math.floor(Math.random()*NAGS.length),lastNag=Date.now()-9*60000,hidAt=0;
+function nag(txt){if(fRun||$("focus").hidden===false)return;const n=$("nag");$("nagT").innerHTML=txt;n.hidden=false;n.classList.remove("in");void n.offsetWidth;n.classList.add("in");lastNag=Date.now();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+function nagTick(){if(document.hidden||fRun||!$("focus").hidden)return;if(Date.now()-lastNag<10*60000)return;const P=pressData();if(!P.ex)return;nag(NAGS[nagI++%NAGS.length](P))}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();renderPress()}else{if(!fRing)document.title=fTitle0;const away=(Date.now()-hidAt)/60000;if(hidAt&&away>=3&&!fRun){const P=pressData();if(P.ex)nag(`Tu étais parti <b>${hm(away)}</b>. ${esc(L(P.ex.m))} est ${hm(away)} plus proche, et rien n'a avancé.`)}hidAt=0}});
+$("prGo").addEventListener("click",()=>openFocus());$("nagGo").addEventListener("click",()=>{$("nag").hidden=true;openFocus()});$("nagX").addEventListener("click",()=>{$("nag").hidden=true});
+const nhF=()=>{const n=document.querySelector("nav");if(n)document.documentElement.style.setProperty("--nh",n.offsetHeight+"px")};nhF();addEventListener("resize",nhF);
+renderPress();setInterval(renderPress,1000);setInterval(nagTick,15000);
+
 $("goFocus").addEventListener("click",()=>openFocus());
-$("fStart").addEventListener("click",()=>{if(fRing)stopRing();if(fRun){fRun=false;fLeft=fEnd-Date.now();clearInterval(fT);unschedAlarm();$("fStart").textContent="Reprendre"}else{fRun=true;fEnd=Date.now()+fLeft;fT=setInterval(fDraw,250);schedAlarm(fLeft,fBreak);try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}$("fStart").textContent="Pause";log("INFO",`session focus démarrée${fTask?" : "+L(fTask.m)+" · "+fTask.x:""}`)}});
+$("fStart").addEventListener("click",()=>{if(fRing)stopRing();if(fRun){fAcc();fRun=false;fLeft=fEnd-Date.now();clearInterval(fT);unschedAlarm();$("fStart").textContent="Reprendre"}else{fRun=true;fSA=Date.now();fEnd=Date.now()+fLeft;fT=setInterval(fDraw,250);schedAlarm(fLeft,fBreak);try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}$("fStart").textContent="Pause";log("INFO",`session focus démarrée${fTask?" : "+L(fTask.m)+" · "+fTask.x:""}`)}});
 $("fPlus").addEventListener("click",()=>{if(fRun){fEnd+=300000;schedAlarm(fEnd-Date.now(),fBreak)}else fLeft+=300000;fLen+=300000;fDraw()});
 $("fStop").addEventListener("click",stopRing);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&fRun)fDraw()});
