@@ -762,7 +762,7 @@ h1,h2,h3{text-wrap:balance}
 const MODS={SDA:"C: data structures and algorithms",BDD:"Databases",AO:"Architecture and OS",STA:"Statistics",PY:"Python",TLC:"Languages and compilation",COM:"Professional communication"};
 const Y=2026;const L=m=>m==="SDA"?"C":m==="STA"?"Stats":m;
 const SLOTS={0:[["09:00","13:00"],["14:30","19:00"],["20:30","23:00"]],1:[["08:30","14:00"],["17:00","23:00"]],2:[["09:00","13:00"],["14:30","19:00"],["20:30","23:00"]],3:[["09:00","13:00"],["14:00","16:15"],["19:00","23:00"]],4:[["09:00","13:00"],["14:30","19:00"],["20:30","23:00"]],5:[["10:45","14:15"],["19:00","23:00"]],6:[["08:30","10:15"],["17:00","23:00"]]};
-const SPECIAL={"2026-12-09":[["14:00","16:15"],["21:00","03:00"]]};
+const SPECIAL={"2026-12-09":[["14:00","16:15"],["21:00","03:00"]],"2026-12-10":[["12:45","19:00"]]};
 const COURS={1:"2:30 to 4:30 pm Statistics (Prof. Addam)",2:"No classes attended",3:"4:30 to 6:30 pm Python (lecture)",4:"No classes attended",5:"8:30 AO lab · 2:30 pm AO (lecture) · 4:30 pm C (lecture)",6:"10:30 TLC (lecture) · 2:30 pm TLC lab",0:"No classes"};
 const WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const WDL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
@@ -1547,7 +1547,7 @@ function fixToday1210(){if(st.v1210)return;st.v1210=1;const D=Y+"-12-10";
   const mv=st.tasks.filter(x=>["s12","s13","s17"].includes(x.id)&&!x.done);if(mv.length)replan(mv,Y+"-12-13");
   log("INFO","today: 5 h of C (tutorial 1), TLC labs moved to the next days");save()}
 
-render();if(dagRO)dagRO.observe($("dag"));renderBoard();fsInit();ghLoad();setInterval(()=>{if(!document.hidden&&!owner())ghLoad()},120000);fixToday1210();render();autoReplan();tick();setInterval(tick,1000);fRestore();setTimeout(brief,900);
+render();if(dagRO)dagRO.observe($("dag"));renderBoard();fsInit();ghLoad();setInterval(()=>{if(!document.hidden&&!owner())ghLoad()},120000);fixToday1210();(()=>{if(st.v1210b)return;st.v1210b=1;const T={c1210a:"13:00",c1210b:"15:15",c1210c:"17:30"};st.tasks.forEach(t=>{if(T[t.id]&&!t.done)t.t=T[t.id]});save()})();render();autoReplan();tick();setInterval(tick,1000);fRestore();setTimeout(brief,900);
 setInterval(()=>{if(document.hidden)return;renderKpis()},60000);
 setTimeout(()=>$("cal").classList.remove("intro"),1600);
 }
