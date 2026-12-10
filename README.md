@@ -1,5 +1,5 @@
 # Révisions ID-1
 
-Plan de révisions de décembre 2026 : calendrier, compte à rebours, tâches à cocher et report automatique selon les priorités.
+December 2026 revision plan: calendar, countdown, checklist and automatic carry-over by priority.
 
 Site : https://nassimegha.github.io/revisions
